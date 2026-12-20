@@ -188,7 +188,7 @@ const I18N = {
       `I understand this is unsigned firmware for testing only (no security guarantee), my board is ESP32-S3 ${mib} MiB, and full partition flash writes bootloader and partition table.`,
     confirmDefaultUnsigned:
       'I understand this is unsigned firmware for testing only (no security guarantee), and I confirmed the board, flash size, and mode.',
-    metaVersion: 'Version',
+    metaVersion: 'Latest',
     metaSigned: 'Signed (Community Key)',
     metaUnsigned: 'Unsigned (testing only)',
     metaBuilt: 'Built',
@@ -371,7 +371,7 @@ const I18N = {
       `我已知晓无签名固件仅供测试且不提供任何安全保证，设备为 ESP32-S3 ${mib} MiB，且首次全分区刷写会新建/覆盖引导程序和分区表。`,
     confirmDefaultUnsigned:
       '我已知晓无签名固件仅供测试且不提供任何安全保证，并已确认开发板、Flash 容量和刷写模式。',
-    metaVersion: '版本',
+    metaVersion: '最新版本',
     metaSigned: '社区签名版',
     metaUnsigned: '未签名（仅供测试）',
     metaBuilt: '构建时间',
@@ -844,10 +844,8 @@ function renderVariantAndSigningCards() {
     ? t('optSignedUnavailableDesc')
     : t('optSignedDesc');
 
-  // Version dropdown
+  // Always pick the latest matching release automatically (no version selector)
   const wantSigned = state.signing === 'signed';
-  const verSel = $('version-select');
-  verSel.innerHTML = '';
   const matchingReleases = state.manifest.releases.filter(r =>
     r.builds.some(
       b =>
@@ -857,22 +855,7 @@ function renderVariantAndSigningCards() {
         Boolean(b.signed) === wantSigned,
     ),
   );
-  if (!matchingReleases.length) {
-    const opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = t('noOnlineVersion');
-    verSel.appendChild(opt);
-    state.version = '';
-  } else {
-    for (const rel of matchingReleases) {
-      const opt = document.createElement('option');
-      opt.value = rel.version;
-      opt.textContent = rel.channel === 'nightly' ? `${rel.version} (Nightly)` : rel.version;
-      verSel.appendChild(opt);
-    }
-    if (!matchingReleases.some(r => r.version === state.version)) state.version = matchingReleases[0].version;
-    verSel.value = state.version;
-  }
+  state.version = matchingReleases.length ? matchingReleases[0].version : '';
 }
 
 function renderManifestNotice() {
@@ -1519,12 +1502,6 @@ function bindEvents() {
       if (!$('info-modal').hidden) closeInfoModal();
       else if (!$('disclaimer-modal').hidden) closeDisclaimerModal(false);
     }
-  });
-
-  $('version-select').addEventListener('change', e => {
-    state.version = e.target.value;
-    $('confirm-check').checked = false;
-    refreshAll();
   });
 
   document.querySelectorAll('input[name="s3-mode"]').forEach(r => {
