@@ -69,10 +69,10 @@ const I18N = {
     boardS3Title: 'ESP32-S3 SuperMini',
     boardS3Desc: 'Dual-stack USB + BLE · 4 / 8 MiB · Web Serial',
     boardRpTitle: 'RP2350-Zero',
-    boardRpDesc: 'USB only · 4 MiB · UF2 drive',
+    boardRpDesc: 'USB only · 2 / 4 MiB · UF2 drive',
     labelFlash: 'Flash Size',
     flashSizeDescS3: mib => (mib === 4 ? 'Standard SuperMini layout' : 'Expanded Vault partition'),
-    flashSizeDescRp: 'Fixed 4 MiB (1 MiB app + 3 MiB Vault)',
+    flashSizeDescRp: mib => `1 MiB app + ${mib - 1} MiB Vault`,
     labelVariant: 'USB Identity Variant',
     variantDescDefault: 'Default open-source USB descriptor',
     variantDescDisclaimer: 'Personal testing only · disclaimer required',
@@ -87,7 +87,7 @@ const I18N = {
     s3ModeLabel: 'Flash Mode (ESP32-S3) — Choose Carefully',
     modeFullTitle: 'Full Partition Flash (First Time)',
     modeFullDesc:
-      'Creates/overwrites the entire layout: bootloader, partition table, ota_data (8 MiB), and app. Required for blank or non-BlueKey boards.',
+      'Creates/overwrites the entire layout: bootloader, partition table, and app. Required for blank or non-BlueKey boards.',
     modeAppTitle: 'App Firmware Only (Update & Keep Data)',
     modeAppDesc:
       'Checks the installed partition table first, then writes ONLY the app partition. Keeps Vault records, settings, and BLE pairings.',
@@ -145,7 +145,7 @@ const I18N = {
       'No published build matches this combination yet. You can switch Build Type or use "Local File".',
     defaultIdentityLabel: 'BlueKey Open-Source Default',
     localHintS3:
-      'ESP32-S3: Select app <code>.bin</code> for upgrade mode; for full install select <code>bootloader.bin</code>, <code>partition-table.bin</code> (plus <code>ota_data_initial.bin</code> on 8 MiB), and app <code>.bin</code>. Accepts unsigned or signed images.',
+      'ESP32-S3: Select app <code>.bin</code> for upgrade mode; for full install select <code>bootloader.bin</code>, <code>partition-table.bin</code>, and app <code>.bin</code>. Accepts unsigned or signed images.',
     localHintRp:
       'RP2350-Zero: Choose a <code>.uf2</code> firmware file (magic bytes and RP2350 family ID are validated automatically).',
     localTitleRp: 'Click to choose or drop an RP2350 .uf2 file',
@@ -178,8 +178,8 @@ const I18N = {
       `Target: ESP32-S3 ${mib} MiB · Variant: ${variantName} · ${sigTag} · Mode: ${modeText} · ${ready ? 'Device connected' : 'Connect device first'}`,
     modeSummaryFull: addrs => `Full partition flash (${addrs})`,
     modeSummaryApp: addr => `App firmware only (${addr}, keeps NVS & Vault)`,
-    summaryRp: (variantName, sigTag, drive) =>
-      `Target: RP2350-Zero 4 MiB · Variant: ${variantName} · ${sigTag} · Method: UF2 ${drive ? `to "${drive}"` : '(select RP2350 drive or download manually)'}`,
+    summaryRp: (mib, variantName, sigTag, drive) =>
+      `Target: RP2350-Zero ${mib} MiB · Variant: ${variantName} · ${sigTag} · Method: UF2 ${drive ? `to "${drive}"` : '(select RP2350 drive or download manually)'}`,
     confirmFullSigned: mib =>
       `I have reviewed the signing details ("?" button), my board is ESP32-S3 ${mib} MiB, and full partition flash writes bootloader and partition table.`,
     confirmAppSigned:
@@ -258,10 +258,10 @@ const I18N = {
     boardS3Title: 'ESP32-S3 SuperMini',
     boardS3Desc: '双栈 USB + BLE · 4 / 8 MiB · Web Serial 串口刷写',
     boardRpTitle: 'RP2350-Zero',
-    boardRpDesc: '纯 USB · 4 MiB · UF2 盘符写入/下载',
+    boardRpDesc: '纯 USB · 2 / 4 MiB · UF2 盘符写入/下载',
     labelFlash: 'Flash 容量',
     flashSizeDescS3: mib => (mib === 4 ? 'SuperMini 标准布局' : '大容量 Vault 分区'),
-    flashSizeDescRp: '固定 4 MiB（1 MiB 应用 + 3 MiB 数据）',
+    flashSizeDescRp: mib => `1 MiB 应用 + ${mib - 1} MiB 数据`,
     labelVariant: 'USB 身份变体',
     variantDescDefault: '默认开源 USB 描述符',
     variantDescDisclaimer: '仅供个人测试 · 需确认免责声明',
@@ -276,7 +276,7 @@ const I18N = {
     s3ModeLabel: '刷写模式（ESP32-S3）— 请务必看清区别',
     modeFullTitle: '首次全分区刷写（新建/重建分区）',
     modeFullDesc:
-      '一次写入引导程序、分区表、ota_data（8 MiB）和应用固件，建立完整 BlueKey 分区布局。适合全新开发板或之前刷过其他固件的板子。',
+      '一次写入引导程序、分区表和应用固件，建立完整 BlueKey 分区布局。适合全新开发板或之前刷过其他固件的板子。',
     modeAppTitle: '仅刷应用固件（升级并保留数据）',
     modeAppDesc:
       '先校验板上分区表摘要，只覆盖应用分区，不动引导程序、分区表、NVS 蓝牙配对和 Vault 数据。',
@@ -332,7 +332,7 @@ const I18N = {
     noOnlineCombo: '当前组合暂无在线发布产物，可切换「构建类型」或切至「本地导入」。',
     defaultIdentityLabel: 'BlueKey 开源默认身份',
     localHintS3:
-      'ESP32-S3：升级模式选择应用 <code>.bin</code>；首次全分区刷写请同时选择 <code>bootloader.bin</code>、<code>partition-table.bin</code>（8 MiB 含 <code>ota_data_initial.bin</code>）和应用 <code>.bin</code>。支持未签名或已签名镜像。',
+      'ESP32-S3：升级模式选择应用 <code>.bin</code>；首次全分区刷写请同时选择 <code>bootloader.bin</code>、<code>partition-table.bin</code>和应用 <code>.bin</code>。支持未签名或已签名镜像。',
     localHintRp: 'RP2350-Zero：请选择 <code>.uf2</code> 固件文件（自动校验魔数与 RP2350 家族 ID）。',
     localTitleRp: '点击选择或拖入 RP2350 的 .uf2 固件文件',
     localTitleS3Full: '点击选择或拖入全分区刷写文件（bootloader、分区表、应用 .bin）',
@@ -361,8 +361,8 @@ const I18N = {
       `目标：ESP32-S3 ${mib} MiB · 身份：${variantName} · ${sigTag} · 模式：${modeText} · ${ready ? '设备已就绪' : '请先连接设备'}`,
     modeSummaryFull: addrs => `首次全分区刷写（${addrs}）`,
     modeSummaryApp: addr => `仅刷应用固件（只写 ${addr}，保留 NVS 与 Vault）`,
-    summaryRp: (variantName, sigTag, drive) =>
-      `目标：RP2350-Zero 4 MiB · 身份：${variantName} · ${sigTag} · 方式：UF2 ${drive ? `至「${drive}」` : '（请选择 RP2350 盘符，或下载后手动拖入）'}`,
+    summaryRp: (mib, variantName, sigTag, drive) =>
+      `目标：RP2350-Zero ${mib} MiB · 身份：${variantName} · ${sigTag} · 方式：UF2 ${drive ? `至「${drive}」` : '（请选择 RP2350 盘符，或下载后手动拖入）'}`,
     confirmFullSigned: mib =>
       `我已查看签名说明（“?” 按钮），确认设备为 ESP32-S3 ${mib} MiB，且首次全分区刷写会新建/覆盖引导程序和分区表。`,
     confirmAppSigned:
@@ -583,7 +583,6 @@ function renderModeComparison() {
   const fullParts = [
     `bootloader ${hexAddr(layout.bootloader)}`,
     `partition-table ${hexAddr(layout.table)}`,
-    ...(layout.otadata !== null ? [`ota_data ${hexAddr(layout.otadata)}`] : []),
     `app ${hexAddr(layout.app)}`,
   ].join(', ');
   const appParts = `app ${hexAddr(layout.app)}`;
@@ -736,6 +735,7 @@ function renderFlashCards() {
     input.addEventListener('change', () => {
       if (!input.checked) return;
       state.flashMiB = mib;
+      if (state.localUf2) state.localUf2.info = inspectUf2(state.localUf2.data, mib);
       $('confirm-check').checked = false;
       refreshAll();
     });
@@ -746,7 +746,7 @@ function renderFlashCards() {
     const desc = document.createElement('div');
     desc.className = 'mode-desc';
     desc.textContent =
-      state.board === 'esp32-s3' ? t('flashSizeDescS3')(mib) : t('flashSizeDescRp');
+      state.board === 'esp32-s3' ? t('flashSizeDescS3')(mib) : t('flashSizeDescRp')(mib);
     text.append(title, desc);
     label.append(input, text);
     container.appendChild(label);
@@ -1073,14 +1073,13 @@ function renderSummaryAndButtons() {
     const fullAddrs = [
       hexAddr(layout.bootloader),
       hexAddr(layout.table),
-      ...(layout.otadata !== null ? [hexAddr(layout.otadata)] : []),
       hexAddr(layout.app),
     ].join(' / ');
     const modeLabel =
       state.s3Mode === 'full' ? t('modeSummaryFull')(fullAddrs) : t('modeSummaryApp')(hexAddr(layout.app));
     $('flash-summary').textContent = t('summaryS3')(state.flashMiB, modeLabel, variantName, sigTag, Boolean(state.s3Session));
   } else {
-    $('flash-summary').textContent = t('summaryRp')(variantName, sigTag, state.rpDirHandle?.name || '');
+    $('flash-summary').textContent = t('summaryRp')(state.flashMiB, variantName, sigTag, state.rpDirHandle?.name || '');
   }
 
   if (isSigned && state.source === 'manifest') {
@@ -1292,6 +1291,14 @@ async function resolveUf2Payload() {
 async function flashS3() {
   const layout = s3FlashLayout(state.flashMiB);
   const segments = await resolveS3Segments();
+  const addresses = state.s3Mode === 'full' ? [layout.bootloader, layout.table, layout.app] : [layout.app];
+  if (segments.length !== addresses.length || segments.some((s, i) => s.address !== addresses[i])) {
+    throw new Error('Firmware addresses do not match selected layout');
+  }
+  if (state.s3Mode === 'full' && (segments[0].data.length > layout.table ||
+      await sha256Hex(segments[1].data) !== layout.tableSha256)) {
+    throw new Error('Bootloader size or partition table does not match selected layout');
+  }
   const totalBytes = segments.reduce((sum, s) => sum + s.data.length, 0);
   const { port, baseline, trace } = state.s3Session;
 
@@ -1423,7 +1430,7 @@ async function handleLocalFiles(fileList) {
   if (state.board === 'rp2350-zero') {
     const f = files[0];
     const data = new Uint8Array(await f.arrayBuffer());
-    state.localUf2 = { name: f.name, data, info: inspectUf2(data) };
+    state.localUf2 = { name: f.name, data, info: inspectUf2(data, state.flashMiB) };
   } else {
     state.localFiles = await Promise.all(
       files.map(async f => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })),

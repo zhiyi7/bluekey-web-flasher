@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BlueKey Web Flasher</title>
-  <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 4 MiB). Supports community-signed and unsigned test builds." />
+  <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 2/4 MiB). Supports community-signed and unsigned test builds." />
   <link rel="icon" href="./assets/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,7 +64,7 @@
               <input type="radio" name="board" value="rp2350-zero" />
               <div>
                 <div class="mode-title" data-i18n="boardRpTitle">RP2350-Zero</div>
-                <div class="mode-desc" data-i18n="boardRpDesc">USB only · 4 MiB · UF2 drive</div>
+                <div class="mode-desc" data-i18n="boardRpDesc">USB only · 2 / 4 MiB · UF2 drive</div>
               </div>
             </label>
           </div>
@@ -131,7 +131,7 @@
               <input type="radio" name="s3-mode" value="full" checked />
               <div>
                 <div class="mode-title" data-i18n="modeFullTitle">Full Partition Flash (First Time)</div>
-                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, ota_data (8 MiB), and app. Required for blank or non-BlueKey boards.</div>
+                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, and app. Required for blank or non-BlueKey boards.</div>
               </div>
             </label>
             <label class="mode-card">

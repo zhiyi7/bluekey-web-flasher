@@ -12,7 +12,7 @@ A standalone, zero-setup browser firmware flasher for [BlueKey](https://github.c
 | Board | Flash Size | Flashing Method |
 | --- | --- | --- |
 | **ESP32-S3 SuperMini** | `4 MiB` / `8 MiB` | Web Serial (`esptool-js`) — **Full Partition Flash** (first time) or **App Firmware Only** (keeps Vault & BLE pairings) |
-| **RP2350-Zero** | `4 MiB` | Direct UF2 write (Chrome/Edge File System Access API) or download & drag onto the `RP2350` BOOTSEL drive |
+| **RP2350-Zero** | `2 MiB` / `4 MiB` | Direct UF2 write (Chrome/Edge File System Access API) or download & drag onto the `RP2350` BOOTSEL drive |
 
 ## Build Types: Community-Signed vs Unsigned
 
@@ -40,7 +40,7 @@ Provided strictly for testing and evaluation on development boards **without har
 | Difference | Full Partition Flash (First Time) | App Firmware Only (Update) |
 | --- | --- | --- |
 | When to use | Brand-new boards, migrating from other firmware, or rebuilding a mismatched layout | Boards already running the matching BlueKey layout that just need a firmware update |
-| Regions written | `bootloader` + `partition-table` (+ `ota_data` on 8 MiB) + `app` | `app` partition only (`0x010000` on 4 MiB, `0x020000` on 8 MiB) |
+| Regions written | `bootloader` + `partition-table` + `app` | `app` partition only (`0x010000`) |
 | Partition table | Newly written / overwritten | Verified via MD5 only — never modified |
 | Vault & BLE pairings | Old data from another layout becomes unusable | Preserved untouched |
 
@@ -49,7 +49,7 @@ Provided strictly for testing and evaluation on development boards **without har
 Firmware and the web UI deploy independently. The browser still uses the web flasher's origin: `bluekey-flasher` routes `/manifest.json` and `/firmware/*` to the private `bluekey-firmware` Worker via a Cloudflare service binding. All other files come from the web Worker.
 
 1. Push a version tag (e.g. `v0.1.4`) to **`zhiyi7/bluekey`**.
-   - Its `release.yml` workflow builds all 6 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
+   - Its `release.yml` workflow builds all 8 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 2/4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
    - Signs community builds using `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` and `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` stored in `zhiyi7/bluekey` Actions Secrets.
    - Publishes all binaries + `release-manifest.json` to **`zhiyi7/bluekey` GitHub Releases**.
    - Sends a `repository_dispatch` (`bluekey-release`) event to `zhiyi7/bluekey-web-flasher` (when `FLASHER_DISPATCH_TOKEN` is set in `zhiyi7/bluekey`).
@@ -89,12 +89,12 @@ Automatically detects your browser language (`zh*` → 中文, otherwise English
 **在线地址：**<https://bluekey-flasher.zhiyi-25c.workers.dev>  
 **固件源码：**<https://github.com/zhiyi7/bluekey>
 
-独立的 [BlueKey](https://github.com/zhiyi7/bluekey) 浏览器在线刷机工具，免装 ESP-IDF、Pico SDK 或 Python 环境，打开 Chrome / Edge 即可刷写 **ESP32-S3（4/8 MiB）** 与 **RP2350-Zero（4 MiB）**。
+独立的 [BlueKey](https://github.com/zhiyi7/bluekey) 浏览器在线刷机工具，免装 ESP-IDF、Pico SDK 或 Python 环境，打开 Chrome / Edge 即可刷写 **ESP32-S3（4/8 MiB）** 与 **RP2350-Zero（2/4 MiB）**。
 
 - **社区签名版**：在 `zhiyi7/bluekey` 打 `v*` tag 时由 GitHub Actions 使用独立社区密钥对签名并发布到 Releases（公钥公开在 [`keys/`](./keys/)，私钥仅存 `zhiyi7/bluekey` Actions Secrets 中）。本仓库只负责自动拉取 Release 资源到同源静态目录（规避浏览器直连 GitHub Release 的 CORS 限制）并部署网页。
 - **无签名版**：仅用于未开启硬件保护开发板的功能体验与测试，不提供任何安全保证。
 - **ESP32-S3 两种模式**：
-  - **首次全分区刷写**：写入 `bootloader`、分区表、`ota_data`（8 MiB）和应用固件，建立完整 BlueKey 分区布局。
+  - **首次全分区刷写**：写入 `bootloader`、分区表和应用固件，建立完整 BlueKey 分区布局。
   - **仅刷应用固件**：先校验分区表 MD5，只更新应用分区，保留现有 Vault 数据与蓝牙配对。
 - **语言**：默认根据浏览器语言自动显示中文或英文，也可在右上角手动切换。
 - 本仓库不包含任何私钥、固件二进制产物或第三方厂商 USB 描述符。

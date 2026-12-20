@@ -13,16 +13,15 @@ import {
   validateManifest,
 } from '../dist/plan.mjs';
 
-test('supports only 4/8 MiB S3 and 4 MiB RP2350 (no 2 MiB)', () => {
+test('supports only 4/8 MiB S3 and 2/4 MiB RP2350', () => {
   assert.deepEqual(SUPPORTED_BOARDS['esp32-s3'].flashMiB, [4, 8]);
-  assert.deepEqual(SUPPORTED_BOARDS['rp2350-zero'].flashMiB, [4]);
+  assert.deepEqual(SUPPORTED_BOARDS['rp2350-zero'].flashMiB, [2, 4]);
   assert.throws(() => s3FlashLayout(2));
   assert.equal(s3FlashLayout(4).table, 0x00f000);
   assert.equal(s3FlashLayout(4).app, 0x010000);
-  assert.equal(s3FlashLayout(4).otadata, null);
-  assert.equal(s3FlashLayout(8).table, 0x010000);
-  assert.equal(s3FlashLayout(8).otadata, 0x01d000);
-  assert.equal(s3FlashLayout(8).app, 0x020000);
+  assert.equal(s3FlashLayout(8).table, 0xf000);
+  assert.equal(s3FlashLayout(8).app, 0x10000);
+  assert.equal(s3FlashLayout(8).vault, 0x19c000);
 });
 
 test('inspectEspAppImage accepts unsigned BlueKey S3 4 MiB image', () => {
@@ -77,6 +76,9 @@ test('inspectUf2 validates RP2350 family and blocks', () => {
   view.setUint32(28, 0xe48bff59, true);
   view.setUint32(508, 0x0ab16f30, true);
   assert.equal(inspectUf2(block).ok, true);
+  block.set(new TextEncoder().encode('bluekey-rp2350-zero-2m'), 64);
+  assert.equal(inspectUf2(block, 2).ok, true);
+  assert.equal(inspectUf2(block, 4).ok, false);
 
   view.setUint32(28, 0xe48bff56, true); // RP2040
   assert.equal(inspectUf2(block).ok, false);
@@ -94,8 +96,9 @@ test('classifyLocalS3Files distinguishes full vs app_only for 4 and 8 MiB', () =
   assert.deepEqual(full4.missing, []);
   assert.deepEqual(full4.segments.map(s => s.address), [0x0, 0xf000, 0x10000]);
 
-  const full8MissingOta = classifyLocalS3Files(files4, 8, 'full');
-  assert.deepEqual(full8MissingOta.missing, ['ota_data_initial.bin']);
+  const full8 = classifyLocalS3Files(files4, 8, 'full');
+  assert.deepEqual(full8.missing, []);
+  assert.deepEqual(full8.segments.map(s => s.address), [0, 0xf000, 0x10000]);
 
   const appOnly = classifyLocalS3Files([{ name: 'bluekey.bin', data: dummyApp }], 4, 'app_only');
   assert.deepEqual(appOnly.missing, []);
@@ -113,7 +116,7 @@ test('manifest validation and lookup work cleanly', () => {
       {
         version: 'v0.1.0',
         builds: [
-          { board: 'esp32-s3', flash_mib: 4, identity: 'bluekey', signed: false, files: [] },
+          { board: 'esp32-s3', flash_mib: 4, identity: 'bluekey', signed: false, files: [{ role: 'app', address: 0x10000 }] },
         ],
       },
     ],

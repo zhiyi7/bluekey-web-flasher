@@ -14,41 +14,27 @@ export const SUPPORTED_BOARDS = {
   'rp2350-zero': {
     id: 'rp2350-zero',
     label: 'RP2350-Zero',
-    flashMiB: [4],
+    flashMiB: [2, 4],
     method: 'uf2',
   },
 };
 
 export function s3FlashLayout(flashMiB) {
-  if (flashMiB === 4) {
-    return {
-      flashMiB: 4,
-      flashBytes: 4 * MIB,
-      layoutId: 6,
-      bootloader: 0x000000,
-      table: 0x00f000,
-      otadata: null,
-      app: 0x010000,
-      nvs: 0x190000,
-      vault: 0x19c000,
-      tableDigest: '3530d946adfa0377577a66fc6dac7d2c',
-    };
-  }
-  if (flashMiB === 8) {
-    return {
-      flashMiB: 8,
-      flashBytes: 8 * MIB,
-      layoutId: 5,
-      bootloader: 0x000000,
-      table: 0x010000,
-      otadata: 0x01d000,
-      app: 0x020000,
-      nvs: 0x011000,
-      vault: 0x1a0000,
-      tableDigest: 'a0ed39f10d967fb0d34d508c94cee243',
-    };
-  }
-  throw new Error('当前仅支持 4 MiB 或 8 MiB 的 ESP32-S3 布局');
+  if (![4, 8].includes(flashMiB)) throw new Error('当前仅支持 4 MiB 或 8 MiB 的 ESP32-S3 布局');
+  return {
+    flashMiB,
+    flashBytes: flashMiB * MIB,
+    layoutId: 6,
+    bootloader: 0,
+    table: 0xf000,
+    app: 0x10000,
+    nvs: 0x190000,
+    vault: 0x19c000,
+    tableDigest: flashMiB === 4 ? '3530d946adfa0377577a66fc6dac7d2c' : '972824a5cb7958060bd1b845227aa357',
+    tableSha256: flashMiB === 4
+      ? '7f78f128865cd9c315cfaeb9b967c27f59846d13a7b0563a697331ff4a98c823'
+      : '7038b2e2974661aee10a0ec55c9c856eda7d00d820e1a5d7933ca7a1a2cf95aa',
+  };
 }
 
 export function formatBytes(bytes) {
@@ -159,7 +145,7 @@ export function inspectEspAppImage(image, romChipId = null) {
   return { ok: reasons.length === 0, reasons: [...new Set(reasons)], details };
 }
 
-export function inspectUf2(bytes) {
+export function inspectUf2(bytes, flashMiB) {
   const BLOCK_SIZE = 512;
   const MAGIC_START_0 = 0x0a324655;
   const MAGIC_START_1 = 0x9e5d5157;
@@ -196,6 +182,17 @@ export function inspectUf2(bytes) {
       }
     }
   }
+  if (flashMiB !== undefined) {
+    // Pico SDK program names may span adjacent UF2 payloads.
+    const payload = new Uint8Array(totalBlocks * 256);
+    for (let i = 0; i < totalBlocks; i++) {
+      const start = i * BLOCK_SIZE + 32;
+      payload.set(bytes.subarray(start, start + 256), i * 256);
+    }
+    if (!new TextDecoder('latin1').decode(payload).includes(`bluekey-rp2350-zero-${flashMiB}m`)) {
+      return { ok: false, reason: `Expected BlueKey RP2350 ${flashMiB} MiB UF2`, blocks: totalBlocks, familyId };
+    }
+  }
   return { ok: true, reason: '', blocks: totalBlocks, familyId };
 }
 
@@ -211,10 +208,6 @@ export function classifyLocalS3Files(files, flashMiB, mode) {
       if (mode === 'full') segments.push({ role: 'bootloader', name: file.name, address: layout.bootloader, data: file.data });
     } else if (lower.includes('partition')) {
       if (mode === 'full') segments.push({ role: 'partition_table', name: file.name, address: layout.table, data: file.data });
-    } else if (lower.includes('ota_data')) {
-      if (mode === 'full' && layout.otadata !== null) {
-        segments.push({ role: 'otadata', name: file.name, address: layout.otadata, data: file.data });
-      }
     } else if (lower.endsWith('.bin')) {
       const check = inspectEspAppImage(file.data, 9);
       if (check.ok || check.details.isBlueKeyApp || file.data[0] === 0xe9) {
@@ -234,7 +227,6 @@ export function classifyLocalS3Files(files, flashMiB, mode) {
   if (mode === 'full') {
     if (!hasRole('bootloader')) missing.push('bootloader.bin');
     if (!hasRole('partition_table')) missing.push('partition-table.bin');
-    if (layout.otadata !== null && !hasRole('otadata')) missing.push('ota_data_initial.bin');
   }
 
   segments.sort((a, b) => a.address - b.address);
@@ -250,6 +242,12 @@ export function validateManifest(raw) {
     : [];
   const releases = Array.isArray(raw.releases)
     ? raw.releases.filter(r => r && typeof r.version === 'string' && Array.isArray(r.builds))
+        .map(r => ({
+          ...r,
+          builds: r.builds.filter(b => b.board !== 'esp32-s3' ||
+            (SUPPORTED_BOARDS[b.board].flashMiB.includes(b.flash_mib) &&
+              b.files?.some(f => f.role === 'app' && f.address === s3FlashLayout(b.flash_mib).app))),
+        }))
     : [];
   return {
     valid: true,
