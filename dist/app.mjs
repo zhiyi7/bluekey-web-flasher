@@ -33,14 +33,15 @@ const I18N = {
     unsignedTitle: 'Unsigned Firmware — Testing Only · No Security Guarantee',
     unsignedDesc:
       'Unsigned builds are provided strictly for testing and evaluation on development boards without hardware protection enabled. Do <strong>not</strong> use unsigned firmware to store real credentials, passkeys, or sensitive data. No security warranty or authenticity guarantee is provided.',
+    unsignedSub: 'Read before using an unsigned build',
     unsignedInline:
       'Reminder: Unsigned firmware is for testing only and provides NO security guarantee.',
-    signedTitle: 'BlueKey Community-Signed Build — Security & Key Custody',
+    signedTitle: 'BlueKey Signed — Security & Key Custody',
     signedSub:
       'Transparent disclosure of what this signature guarantees, what it does not, and who holds the signing key.',
     signedGuaranteesTitle: 'What it guarantees',
     signedGuarantees: [
-      'Origin & integrity: built from the tagged open-source commit and signed by the published community public key (indep. verifiable with espsecure / picotool).',
+      'Origin & integrity: built from the tagged open-source commit and signed by the published community public key (independently verifiable with espsecure / picotool).',
       'Matches Secure Boot V2 (ESP32-S3) / bootkey (RP2350) verification if you later choose to enable hardware protection yourself.',
       'Corrupted or tampered downloads are rejected by SHA-256 checks before flashing.',
     ],
@@ -65,14 +66,23 @@ const I18N = {
     srcOnline: 'Online',
     srcLocal: 'Local File',
     labelBoard: 'Board / MCU',
-    boardS3: 'ESP32-S3 SuperMini (USB + BLE)',
-    boardRp: 'RP2350-Zero (USB, UF2)',
+    boardS3Title: 'ESP32-S3 SuperMini',
+    boardS3Desc: 'Dual-stack USB + BLE · 4 / 8 MiB · Web Serial',
+    boardRpTitle: 'RP2350-Zero',
+    boardRpDesc: 'USB only · 4 MiB · UF2 drive',
     labelFlash: 'Flash Size',
+    flashSizeDescS3: mib => (mib === 4 ? 'Standard SuperMini layout' : 'Expanded Vault partition'),
+    flashSizeDescRp: 'Fixed 4 MiB (1 MiB app + 3 MiB Vault)',
     labelVariant: 'USB Identity Variant',
+    variantDescDefault: 'Default open-source USB descriptor',
+    variantDescDisclaimer: 'Personal testing only · disclaimer required',
     labelSigning: 'Build Type',
-    optSigned: 'BlueKey Signed (Community Key)',
-    optUnsigned: 'Unsigned (Testing Only)',
-    optSignedUnavailable: 'Signed (not available for this variant)',
+    optSignedTitle: 'BlueKey Signed',
+    optSignedDesc: 'Community key · verifiable origin & integrity',
+    optSignedUnavailableDesc: 'Not available for this variant',
+    optUnsignedTitle: 'Unsigned',
+    optUnsignedDesc: 'Testing only · no security guarantee',
+    btnClose: 'Got it',
     labelVersion: 'Firmware Version',
     s3ModeLabel: 'Flash Mode (ESP32-S3) — Choose Carefully',
     modeFullTitle: 'Full Partition Flash (First Time)',
@@ -144,7 +154,7 @@ const I18N = {
     statusS3Connecting: 'Connecting to ESP32-S3 ROM…',
     statusS3NoPort: 'No serial port selected. If the list was empty, try "Show All Serial Ports".',
     statusS3Connected: chip =>
-      `Connected to ${chip}. Review the notices, check the box, and click Flash Now.`,
+      `Connected to ${chip}. Review the selection, check the box, and click Flash Now.`,
     statusS3Mismatch: (det, sel) =>
       `Detected physical flash is ${det} MiB, but ${sel} MiB is selected. Switch the Flash Size before flashing.`,
     statusS3ConnFail: msg =>
@@ -153,7 +163,7 @@ const I18N = {
     statusS3Done: secs =>
       `Flash complete! Release BOOT and briefly press RESET once to start the board. (${secs}s)`,
     statusRpReady: name =>
-      `Detected RP2350 drive "${name}". Review the notices, check the box, and click Flash Now.`,
+      `Detected RP2350 drive "${name}". Review the selection, check the box, and click Flash Now.`,
     statusRpDone: name => `Wrote ${name} to the RP2350 drive. The board is rebooting into BlueKey.`,
     statusRpDownloaded: name =>
       `Downloaded ${name}. Hold BOOTSEL while plugging in USB, then drag this file onto the RP2350 drive.`,
@@ -171,9 +181,9 @@ const I18N = {
     summaryRp: (variantName, sigTag, drive) =>
       `Target: RP2350-Zero 4 MiB · Variant: ${variantName} · ${sigTag} · Method: UF2 ${drive ? `to "${drive}"` : '(select RP2350 drive or download manually)'}`,
     confirmFullSigned: mib =>
-      `I have read the signing security & key-custody disclosure, my board is ESP32-S3 ${mib} MiB, and full partition flash writes bootloader and partition table.`,
+      `I have reviewed the signing details ("?" button), my board is ESP32-S3 ${mib} MiB, and full partition flash writes bootloader and partition table.`,
     confirmAppSigned:
-      'I have read the signing security & key-custody disclosure, and I confirmed the board, flash size, and mode.',
+      'I have reviewed the signing details ("?" button), and I confirmed the board, flash size, and mode.',
     confirmFullUnsigned: mib =>
       `I understand this is unsigned firmware for testing only (no security guarantee), my board is ESP32-S3 ${mib} MiB, and full partition flash writes bootloader and partition table.`,
     confirmDefaultUnsigned:
@@ -213,6 +223,7 @@ const I18N = {
     unsignedTitle: '无签名固件 — 仅供测试使用 · 不提供任何安全保证',
     unsignedDesc:
       '无签名版本仅用于未开启硬件保护开发板的功能体验与测试。切勿使用无签名固件存放真实凭据、通行密钥或敏感数据，本工具不提供任何安全性或来源真实性保证。',
+    unsignedSub: '使用无签名版本前请务必了解',
     unsignedInline:
       '提醒：无签名版本仅供测试使用，不提供任何安全保证。',
     signedTitle: 'BlueKey 社区签名版 — 安全边界与私钥归属说明',
@@ -244,14 +255,23 @@ const I18N = {
     srcOnline: '在线版本',
     srcLocal: '本地导入',
     labelBoard: '开发板 / 芯片',
-    boardS3: 'ESP32-S3 SuperMini（双栈 USB + BLE）',
-    boardRp: 'RP2350-Zero（USB，UF2 刷写）',
+    boardS3Title: 'ESP32-S3 SuperMini',
+    boardS3Desc: '双栈 USB + BLE · 4 / 8 MiB · Web Serial 串口刷写',
+    boardRpTitle: 'RP2350-Zero',
+    boardRpDesc: '纯 USB · 4 MiB · UF2 盘符写入/下载',
     labelFlash: 'Flash 容量',
+    flashSizeDescS3: mib => (mib === 4 ? 'SuperMini 标准布局' : '大容量 Vault 分区'),
+    flashSizeDescRp: '固定 4 MiB（1 MiB 应用 + 3 MiB 数据）',
     labelVariant: 'USB 身份变体',
+    variantDescDefault: '默认开源 USB 描述符',
+    variantDescDisclaimer: '仅供个人测试 · 需确认免责声明',
     labelSigning: '构建类型',
-    optSigned: 'BlueKey 签名版（社区公钥）',
-    optUnsigned: '无签名版（仅供测试）',
-    optSignedUnavailable: '签名版（当前变体暂不提供）',
+    optSignedTitle: 'BlueKey 签名版',
+    optSignedDesc: '社区公钥签名 · 可验证来源与完整性',
+    optSignedUnavailableDesc: '当前变体暂不提供签名版',
+    optUnsignedTitle: '无签名版',
+    optUnsignedDesc: '仅供测试使用 · 不提供安全保证',
+    btnClose: '知道了',
     labelVersion: '固件版本',
     s3ModeLabel: '刷写模式（ESP32-S3）— 请务必看清区别',
     modeFullTitle: '首次全分区刷写（新建/重建分区）',
@@ -319,7 +339,7 @@ const I18N = {
     localTitleS3App: '点击选择或拖入主应用固件（.bin）',
     statusS3Connecting: '正在连接 ESP32-S3 ROM…',
     statusS3NoPort: '未选择串口。如果列表为空，可以点击「显示全部串口」。',
-    statusS3Connected: chip => `已连接 ${chip}，阅读上方说明并勾选确认后即可开始刷机。`,
+    statusS3Connected: chip => `已连接 ${chip}，核对选项并勾选确认后即可开始刷机。`,
     statusS3Mismatch: (det, sel) =>
       `检测到物理 Flash 为 ${det} MiB，与当前所选 ${sel} MiB 不一致，请先切换容量。`,
     statusS3ConnFail: msg =>
@@ -344,9 +364,9 @@ const I18N = {
     summaryRp: (variantName, sigTag, drive) =>
       `目标：RP2350-Zero 4 MiB · 身份：${variantName} · ${sigTag} · 方式：UF2 ${drive ? `至「${drive}」` : '（请选择 RP2350 盘符，或下载后手动拖入）'}`,
     confirmFullSigned: mib =>
-      `我已阅读签名安全边界与私钥归属说明，确认设备为 ESP32-S3 ${mib} MiB，且首次全分区刷写会新建/覆盖引导程序和分区表。`,
+      `我已查看签名说明（“?” 按钮），确认设备为 ESP32-S3 ${mib} MiB，且首次全分区刷写会新建/覆盖引导程序和分区表。`,
     confirmAppSigned:
-      '我已阅读签名安全边界与私钥归属说明，并已确认开发板、Flash 容量和刷写模式。',
+      '我已查看签名说明（“?” 按钮），并已确认开发板、Flash 容量和刷写模式。',
     confirmFullUnsigned: mib =>
       `我已知晓无签名固件仅供测试且不提供任何安全保证，设备为 ESP32-S3 ${mib} MiB，且首次全分区刷写会新建/覆盖引导程序和分区表。`,
     confirmDefaultUnsigned:
@@ -399,7 +419,7 @@ const state = {
   flashMiB: 4,
   identity: 'bluekey',
   lastSafeIdentity: 'bluekey',
-  signing: 'signed', // 'signed' | 'unsigned'
+  signing: 'signed',
   version: '',
   s3Mode: 'full',
   manifest: { valid: false, identities: [], releases: [], note: '', rawNote: null },
@@ -460,37 +480,100 @@ function applyI18nStatic() {
   document.querySelectorAll('[data-i18n]').forEach(node => {
     const key = node.dataset.i18n;
     const val = I18N[state.lang][key];
-    if (typeof val !== 'string') return;
-    if (key === 'unsignedDesc') node.innerHTML = val;
-    else node.textContent = val;
+    if (typeof val === 'string') node.textContent = val;
   });
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.classList.toggle('is-active', btn.dataset.lang === state.lang);
   });
-
-  const gList = $('signed-guarantees-list');
-  gList.innerHTML = '';
-  for (const item of t('signedGuarantees')) {
-    const li = document.createElement('li');
-    li.textContent = item;
-    gList.appendChild(li);
-  }
-  const lList = $('signed-limits-list');
-  lList.innerHTML = '';
-  for (const item of t('signedLimits')) {
-    const li = document.createElement('li');
-    li.textContent = item;
-    lList.appendChild(li);
-  }
-  $('signed-custody-text').textContent = t('signedCustodyText');
-  $('signed-data-text').textContent = t('signedDataText');
 }
 
-function renderSecurityBanner() {
-  const showSigned = state.source === 'manifest' && state.signing === 'signed' && hasBuildsFor(state.board, state.flashMiB, state.identity, true);
-  $('signed-panel').hidden = !showSigned;
-  $('unsigned-banner').hidden = showSigned;
-  $('unsigned-inline-note').hidden = showSigned;
+function openInfoModal(kind) {
+  const badge = $('info-modal-badge');
+  const title = $('info-modal-title');
+  const sub = $('info-modal-sub');
+  const content = $('info-modal-content');
+  content.innerHTML = '';
+
+  if (kind === 'unsigned') {
+    badge.textContent = '!';
+    badge.className = 'modal-badge is-warn';
+    title.textContent = t('unsignedTitle');
+    sub.textContent = t('unsignedSub');
+    const box = document.createElement('div');
+    box.className = 'info-modal-warn-box';
+    box.innerHTML = t('unsignedDesc');
+    content.appendChild(box);
+  } else {
+    badge.textContent = '?';
+    badge.className = 'modal-badge is-help';
+    title.textContent = t('signedTitle');
+    sub.textContent = t('signedSub');
+
+    const grid = document.createElement('div');
+    grid.className = 'signed-grid';
+
+    const makeListBox = (cls, heading, items) => {
+      const box = document.createElement('div');
+      box.className = `signed-box ${cls}`;
+      const h = document.createElement('h3');
+      h.textContent = heading;
+      const ul = document.createElement('ul');
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      }
+      box.append(h, ul);
+      return box;
+    };
+
+    const custodyBox = document.createElement('div');
+    custodyBox.className = 'signed-box signed-box-info';
+    const ch = document.createElement('h3');
+    ch.textContent = t('signedCustodyTitle');
+    const cp = document.createElement('p');
+    cp.textContent = t('signedCustodyText');
+    const linkWrap = document.createElement('div');
+    linkWrap.className = 'signed-key-links';
+    const a = document.createElement('a');
+    a.href = 'https://github.com/zhiyi7/bluekey-web-flasher/tree/main/keys';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = t('signedPubKeyLink');
+    linkWrap.appendChild(a);
+    custodyBox.append(ch, cp, linkWrap);
+
+    const dataBox = document.createElement('div');
+    dataBox.className = 'signed-box signed-box-info';
+    const dh = document.createElement('h3');
+    dh.textContent = t('signedDataTitle');
+    const dp = document.createElement('p');
+    dp.textContent = t('signedDataText');
+    dataBox.append(dh, dp);
+
+    grid.append(
+      makeListBox('signed-box-ok', t('signedGuaranteesTitle'), t('signedGuarantees')),
+      makeListBox('signed-box-warn', t('signedLimitsTitle'), t('signedLimits')),
+      custodyBox,
+      dataBox,
+    );
+    content.appendChild(grid);
+  }
+
+  $('info-modal-close').textContent = t('btnClose');
+  $('info-modal').hidden = false;
+}
+
+function closeInfoModal() {
+  $('info-modal').hidden = true;
+}
+
+function renderInlineUnsignedNote() {
+  const showUnsigned =
+    state.source === 'local' ||
+    state.signing === 'unsigned' ||
+    !hasBuildsFor(state.board, state.flashMiB, state.identity, true);
+  $('unsigned-inline-note').hidden = !showUnsigned;
 }
 
 function renderModeComparison() {
@@ -631,37 +714,88 @@ function updateBrowserBadge() {
   }
 }
 
-function populateFlashOptions() {
-  const board = SUPPORTED_BOARDS[state.board];
-  const sel = $('flash-select');
-  sel.innerHTML = '';
-  for (const mib of board.flashMiB) {
-    const opt = document.createElement('option');
-    opt.value = String(mib);
-    opt.textContent = `${mib} MiB`;
-    sel.appendChild(opt);
-  }
-  if (!board.flashMiB.includes(state.flashMiB)) state.flashMiB = board.flashMiB[0];
-  sel.value = String(state.flashMiB);
+function renderBoardCards() {
+  document.querySelectorAll('input[name="board"]').forEach(radio => {
+    radio.checked = radio.value === state.board;
+  });
 }
 
-function populateManifestSelectors() {
-  const idSel = $('variant-select');
-  idSel.innerHTML = '';
+function renderFlashCards() {
+  const board = SUPPORTED_BOARDS[state.board];
+  if (!board.flashMiB.includes(state.flashMiB)) state.flashMiB = board.flashMiB[0];
+  const container = $('flash-options');
+  container.innerHTML = '';
+  for (const mib of board.flashMiB) {
+    const label = document.createElement('label');
+    label.className = 'mode-card';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'flash-mib';
+    input.value = String(mib);
+    input.checked = state.flashMiB === mib;
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      state.flashMiB = mib;
+      $('confirm-check').checked = false;
+      refreshAll();
+    });
+    const text = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'mode-title';
+    title.textContent = `${mib} MiB`;
+    const desc = document.createElement('div');
+    desc.className = 'mode-desc';
+    desc.textContent =
+      state.board === 'esp32-s3' ? t('flashSizeDescS3')(mib) : t('flashSizeDescRp');
+    text.append(title, desc);
+    label.append(input, text);
+    container.appendChild(label);
+  }
+}
+
+function renderVariantAndSigningCards() {
   const ids = state.manifest.identities.length
     ? state.manifest.identities
-    : [{ id: 'bluekey', label: t('defaultIdentityLabel') }];
-  for (const item of ids) {
-    const opt = document.createElement('option');
-    opt.value = item.id;
-    opt.textContent = localizedLabel(item, item.id);
-    idSel.appendChild(opt);
-  }
+    : [{ id: 'bluekey', label: t('defaultIdentityLabel'), requires_disclaimer: false }];
+
   if (!ids.some(x => x.id === state.identity)) state.identity = ids[0].id;
   if (!ids.some(x => x.id === state.lastSafeIdentity)) {
     state.lastSafeIdentity = ids.find(x => !x.requires_disclaimer)?.id || ids[0].id;
   }
-  idSel.value = state.identity;
+
+  const varContainer = $('variant-options');
+  varContainer.innerHTML = '';
+  for (const item of ids) {
+    const label = document.createElement('label');
+    label.className = 'mode-card';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'identity';
+    input.value = item.id;
+    input.checked = state.identity === item.id;
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      const nextId = item.id;
+      $('confirm-check').checked = false;
+      if (identityNeedsDisclaimer(nextId) && !state.confirmedDisclaimers.has(nextId)) {
+        openDisclaimerModal(nextId);
+        return;
+      }
+      state.identity = nextId;
+      if (!identityNeedsDisclaimer(nextId)) state.lastSafeIdentity = nextId;
+      refreshAll();
+    });
+    const text = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'mode-title';
+    title.textContent = localizedLabel(item, item.id);
+    const desc = document.createElement('div');
+    desc.className = 'mode-desc';
+    desc.textContent = item.requires_disclaimer ? t('variantDescDisclaimer') : t('variantDescDefault');
+    text.append(title, desc);
+    label.append(input, text);
+    varContainer.appendChild(label);
+  }
 
   const ack = $('variant-ack');
   if (
@@ -682,28 +816,35 @@ function populateManifestSelectors() {
     ack.hidden = true;
   }
 
-  // Signing selector availability for current board/flash/identity
+  // Signing cards availability
   const signedAvailable = hasBuildsFor(state.board, state.flashMiB, state.identity, true);
   const unsignedAvailable = hasBuildsFor(state.board, state.flashMiB, state.identity, false);
-  const sigSel = $('signing-select');
-  const optSigned = sigSel.querySelector('option[value="signed"]');
-  const optUnsigned = sigSel.querySelector('option[value="unsigned"]');
-  if (optSigned) {
-    optSigned.disabled = state.manifest.releases.length > 0 && !signedAvailable;
-    optSigned.textContent =
-      state.manifest.releases.length > 0 && !signedAvailable ? t('optSignedUnavailable') : t('optSigned');
-  }
-  if (optUnsigned) {
-    optUnsigned.disabled = state.manifest.releases.length > 0 && !unsignedAvailable;
-    optUnsigned.textContent = t('optUnsigned');
-  }
-  if (state.signing === 'signed' && !signedAvailable && unsignedAvailable) {
-    state.signing = 'unsigned';
-  } else if (state.signing === 'unsigned' && !unsignedAvailable && signedAvailable) {
-    state.signing = 'signed';
-  }
-  sigSel.value = state.signing;
+  const hasAnyRelease = state.manifest.releases.length > 0;
 
+  if (state.signing === 'signed' && !signedAvailable && unsignedAvailable) state.signing = 'unsigned';
+  else if (state.signing === 'unsigned' && !unsignedAvailable && signedAvailable) state.signing = 'signed';
+
+  const cardSigned = $('card-signed');
+  const cardUnsigned = $('card-unsigned');
+  const radioSigned = cardSigned.querySelector('input[value="signed"]');
+  const radioUnsigned = cardUnsigned.querySelector('input[value="unsigned"]');
+
+  const signedDisabled = hasAnyRelease && !signedAvailable;
+  const unsignedDisabled = hasAnyRelease && !unsignedAvailable;
+
+  radioSigned.disabled = signedDisabled;
+  radioUnsigned.disabled = unsignedDisabled;
+  cardSigned.classList.toggle('is-disabled', signedDisabled);
+  cardUnsigned.classList.toggle('is-disabled', unsignedDisabled);
+
+  radioSigned.checked = state.signing === 'signed';
+  radioUnsigned.checked = state.signing === 'unsigned';
+
+  cardSigned.querySelector('.mode-desc').textContent = signedDisabled
+    ? t('optSignedUnavailableDesc')
+    : t('optSignedDesc');
+
+  // Version dropdown
   const wantSigned = state.signing === 'signed';
   const verSel = $('version-select');
   verSel.innerHTML = '';
@@ -943,9 +1084,10 @@ function renderSummaryAndButtons() {
 function refreshAll() {
   applyI18nStatic();
   updateBrowserBadge();
-  populateFlashOptions();
-  populateManifestSelectors();
-  renderSecurityBanner();
+  renderBoardCards();
+  renderFlashCards();
+  renderVariantAndSigningCards();
+  renderInlineUnsignedNote();
   renderModeComparison();
   renderManifestNotice();
   renderManifestMeta();
@@ -1326,38 +1468,43 @@ function bindEvents() {
     });
   });
 
-  $('board-select').addEventListener('change', async e => {
-    if (state.s3Session) await disconnectS3();
-    state.board = e.target.value;
-    state.localFiles = [];
-    state.localUf2 = null;
-    $('local-file').value = '';
-    $('confirm-check').checked = false;
-    refreshAll();
+  document.querySelectorAll('input[name="board"]').forEach(r => {
+    r.addEventListener('change', async e => {
+      if (!e.target.checked) return;
+      if (state.s3Session) await disconnectS3();
+      state.board = e.target.value;
+      state.localFiles = [];
+      state.localUf2 = null;
+      $('local-file').value = '';
+      $('confirm-check').checked = false;
+      refreshAll();
+    });
   });
 
-  $('flash-select').addEventListener('change', e => {
-    state.flashMiB = Number(e.target.value);
-    $('confirm-check').checked = false;
-    refreshAll();
+  document.querySelectorAll('input[name="signing"]').forEach(r => {
+    r.addEventListener('change', e => {
+      if (!e.target.checked) return;
+      state.signing = e.target.value === 'unsigned' ? 'unsigned' : 'signed';
+      $('confirm-check').checked = false;
+      refreshAll();
+    });
   });
 
-  $('variant-select').addEventListener('change', e => {
-    const nextId = e.target.value;
-    $('confirm-check').checked = false;
-    if (identityNeedsDisclaimer(nextId) && !state.confirmedDisclaimers.has(nextId)) {
-      openDisclaimerModal(nextId);
-      return;
-    }
-    state.identity = nextId;
-    if (!identityNeedsDisclaimer(nextId)) state.lastSafeIdentity = nextId;
-    refreshAll();
-  });
+  // Top-right corner info buttons: open modal WITHOUT selecting/toggling the card
+  const stopAndOpen = (btnId, kind) => {
+    const btn = $(btnId);
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      openInfoModal(kind);
+    });
+  };
+  stopAndOpen('btn-info-signed', 'signed');
+  stopAndOpen('btn-info-unsigned', 'unsigned');
 
-  $('signing-select').addEventListener('change', e => {
-    state.signing = e.target.value === 'unsigned' ? 'unsigned' : 'signed';
-    $('confirm-check').checked = false;
-    refreshAll();
+  $('info-modal-close').addEventListener('click', closeInfoModal);
+  $('info-modal').addEventListener('click', e => {
+    if (e.target === $('info-modal')) closeInfoModal();
   });
 
   $('disclaimer-agree').addEventListener('change', e => {
@@ -1368,7 +1515,10 @@ function bindEvents() {
     if ($('disclaimer-agree').checked) closeDisclaimerModal(true);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('disclaimer-modal').hidden) closeDisclaimerModal(false);
+    if (e.key === 'Escape') {
+      if (!$('info-modal').hidden) closeInfoModal();
+      else if (!$('disclaimer-modal').hidden) closeDisclaimerModal(false);
+    }
   });
 
   $('version-select').addEventListener('change', e => {

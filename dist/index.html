@@ -30,50 +30,6 @@
     </header>
 
     <main class="container">
-      <!-- High-visibility Unsigned Firmware Warning (shown when Unsigned is selected) -->
-      <div class="unsigned-banner" id="unsigned-banner" role="alert">
-        <div class="unsigned-icon" aria-hidden="true">⚠</div>
-        <div>
-          <div class="unsigned-title" data-i18n="unsignedTitle">Unsigned Firmware — Testing Only · No Security Guarantee</div>
-          <div class="unsigned-desc" data-i18n="unsignedDesc">
-            Unsigned builds are provided strictly for testing and evaluation on development boards without hardware protection enabled.
-            Do <strong>not</strong> use unsigned firmware to store real credentials, passkeys, or sensitive data. No security warranty or authenticity guarantee is provided.
-          </div>
-        </div>
-      </div>
-
-      <!-- Signed Firmware Security & Trust Disclosure (shown when BlueKey Signed is selected) -->
-      <section class="signed-panel" id="signed-panel" hidden aria-labelledby="signed-panel-title">
-        <div class="signed-head">
-          <div class="signed-icon" aria-hidden="true">✓</div>
-          <div>
-            <h2 id="signed-panel-title" data-i18n="signedTitle">BlueKey Community-Signed Build — Security &amp; Key Custody</h2>
-            <p class="signed-sub" data-i18n="signedSub">Transparent disclosure of what this signature guarantees, what it does not, and who holds the signing key.</p>
-          </div>
-        </div>
-        <div class="signed-grid">
-          <div class="signed-box signed-box-ok">
-            <h3 data-i18n="signedGuaranteesTitle">What it guarantees</h3>
-            <ul id="signed-guarantees-list"></ul>
-          </div>
-          <div class="signed-box signed-box-warn">
-            <h3 data-i18n="signedLimitsTitle">What it does NOT guarantee</h3>
-            <ul id="signed-limits-list"></ul>
-          </div>
-          <div class="signed-box signed-box-info">
-            <h3 data-i18n="signedCustodyTitle">Who controls the private key?</h3>
-            <p id="signed-custody-text"></p>
-            <div class="signed-key-links">
-              <a href="https://github.com/zhiyi7/bluekey-web-flasher/tree/main/keys" target="_blank" rel="noopener noreferrer" data-i18n="signedPubKeyLink">View public keys &amp; verification guide →</a>
-            </div>
-          </div>
-          <div class="signed-box signed-box-info">
-            <h3 data-i18n="signedDataTitle">Can the key holder read your data remotely?</h3>
-            <p id="signed-data-text"></p>
-          </div>
-        </div>
-      </section>
-
       <section class="intro">
         <h1 data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
         <p data-i18n="heroDesc">No ESP-IDF, Pico SDK, or Python required. Pick your board and flash size, connect in download mode, and flash directly from your browser.</p>
@@ -95,43 +51,68 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="board-select" data-i18n="labelBoard">Board / MCU</label>
-            <select id="board-select">
-              <option value="esp32-s3" data-i18n="boardS3">ESP32-S3 SuperMini (USB + BLE)</option>
-              <option value="rp2350-zero" data-i18n="boardRp">RP2350-Zero (USB, UF2)</option>
-            </select>
+        <!-- Board / MCU cards -->
+        <div class="choice-group">
+          <div class="mode-label" data-i18n="labelBoard">Board / MCU</div>
+          <div class="mode-options" id="board-options">
+            <label class="mode-card">
+              <input type="radio" name="board" value="esp32-s3" checked />
+              <div>
+                <div class="mode-title" data-i18n="boardS3Title">ESP32-S3 SuperMini</div>
+                <div class="mode-desc" data-i18n="boardS3Desc">Dual-stack USB + BLE · 4 / 8 MiB · Web Serial</div>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="board" value="rp2350-zero" />
+              <div>
+                <div class="mode-title" data-i18n="boardRpTitle">RP2350-Zero</div>
+                <div class="mode-desc" data-i18n="boardRpDesc">USB only · 4 MiB · UF2 drive</div>
+              </div>
+            </label>
           </div>
+        </div>
 
-          <div class="field">
-            <label for="flash-select" data-i18n="labelFlash">Flash Size</label>
-            <select id="flash-select">
-              <option value="4">4 MiB</option>
-              <option value="8">8 MiB</option>
-            </select>
-          </div>
+        <!-- Flash Size cards -->
+        <div class="choice-group">
+          <div class="mode-label" data-i18n="labelFlash">Flash Size</div>
+          <div class="mode-options mode-options-compact" id="flash-options"></div>
         </div>
 
         <!-- Online Manifest Source -->
         <div id="source-manifest">
-          <div class="grid-3" style="margin-top: 14px;">
-            <div class="field">
-              <label for="variant-select" data-i18n="labelVariant">USB Identity Variant</label>
-              <select id="variant-select"></select>
-              <div class="variant-ack" id="variant-ack" hidden></div>
+          <!-- USB Identity Variant cards -->
+          <div class="choice-group">
+            <div class="mode-label" data-i18n="labelVariant">USB Identity Variant</div>
+            <div class="mode-options" id="variant-options"></div>
+            <div class="variant-ack" id="variant-ack" hidden></div>
+          </div>
+
+          <!-- Build Type cards (with top-right ? and yellow ! info icons) -->
+          <div class="choice-group">
+            <div class="mode-label" data-i18n="labelSigning">Build Type</div>
+            <div class="mode-options" id="signing-options">
+              <label class="mode-card mode-card-has-info" id="card-signed">
+                <input type="radio" name="signing" value="signed" checked />
+                <div class="mode-card-body">
+                  <div class="mode-title" data-i18n="optSignedTitle">BlueKey Signed</div>
+                  <div class="mode-desc" data-i18n="optSignedDesc">Community key · verifiable origin &amp; integrity</div>
+                </div>
+                <button type="button" class="info-icon info-icon-help" id="btn-info-signed" aria-label="About BlueKey Signed build" title="Security &amp; key custody details">?</button>
+              </label>
+              <label class="mode-card mode-card-has-info" id="card-unsigned">
+                <input type="radio" name="signing" value="unsigned" />
+                <div class="mode-card-body">
+                  <div class="mode-title" data-i18n="optUnsignedTitle">Unsigned</div>
+                  <div class="mode-desc" data-i18n="optUnsignedDesc">Testing only · no security guarantee</div>
+                </div>
+                <button type="button" class="info-icon info-icon-warn" id="btn-info-unsigned" aria-label="Unsigned firmware warning" title="Unsigned firmware warning">!</button>
+              </label>
             </div>
-            <div class="field">
-              <label for="signing-select" data-i18n="labelSigning">Build Type</label>
-              <select id="signing-select">
-                <option value="signed" data-i18n="optSigned">BlueKey Signed (Community Key)</option>
-                <option value="unsigned" data-i18n="optUnsigned">Unsigned (Testing Only)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="version-select" data-i18n="labelVersion">Firmware Version</label>
-              <select id="version-select"></select>
-            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px; max-width: 320px;">
+            <label for="version-select" data-i18n="labelVersion">Firmware Version</label>
+            <select id="version-select"></select>
           </div>
 
           <div class="firmware-meta" id="manifest-meta"></div>
@@ -312,6 +293,23 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="disclaimer-cancel">Cancel</button>
         <button type="button" class="btn btn-danger" id="disclaimer-confirm" disabled>Confirm &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build Type Info Modal (Signed "?" and Unsigned yellow "!") -->
+  <div class="modal-backdrop" id="info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <div class="modal-badge" id="info-modal-badge" aria-hidden="true">?</div>
+        <div>
+          <h3 id="info-modal-title"></h3>
+          <div class="modal-sub" id="info-modal-sub"></div>
+        </div>
+      </div>
+      <div id="info-modal-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="info-modal-close" data-i18n="btnClose">Got it</button>
       </div>
     </div>
   </div>
