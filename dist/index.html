@@ -6,33 +6,32 @@
   <title>BlueKey Web Flasher</title>
   <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 4 MiB). Supports community-signed and unsigned test builds." />
   <link rel="icon" href="./assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img src="./assets/logo.png" alt="BlueKey" class="brand-logo" width="32" height="32" />
-        <div>
-          <div class="brand-title">BlueKey Web Flasher</div>
-          <div class="brand-sub" data-i18n="brandSub">Zero-setup browser flasher · ESP32-S3 &amp; RP2350-Zero</div>
-        </div>
+        <img src="./assets/logo.png" alt="BlueKey" class="brand-logo" width="28" height="28" />
+        <span class="brand-title">BlueKey Flasher</span>
       </div>
       <div class="topbar-meta">
-        <span class="pill" id="browser-pill">Checking browser…</span>
+        <span class="pill" id="browser-pill">Checking…</span>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="zh">中文</button>
         </div>
-        <a class="link-btn" href="https://github.com/zhiyi7/bluekey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
-        <a class="link-btn" href="https://github.com/zhiyi7/bluekey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">BlueKey Source</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/bluekey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/bluekey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">BlueKey Source</a>
       </div>
     </header>
 
     <main class="container">
       <section class="intro">
-        <h1 data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
-        <p data-i18n="heroDesc">No ESP-IDF, Pico SDK, or Python required. Pick your board and flash size, connect in download mode, and flash directly from your browser.</p>
+        <h1 class="hero-title" data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
       </section>
 
       <div class="notice notice-info" id="manifest-notice" hidden></div>
@@ -40,10 +39,9 @@
       <!-- Step 1: Select Firmware -->
       <section class="card" aria-labelledby="step1-title">
         <div class="card-head">
-          <span class="step-badge">1</span>
-          <div>
+          <div class="step-heading">
+            <span class="step-badge">1</span>
             <h2 id="step1-title" data-i18n="step1Title">Select Firmware</h2>
-            <p class="card-desc" data-i18n="step1Desc">Choose a published community-signed or unsigned build, or import local image files.</p>
           </div>
           <div class="segmented" role="tablist" aria-label="Firmware source">
             <button type="button" class="seg-btn is-active" data-source="manifest" role="tab" aria-selected="true" data-i18n="srcOnline">Online</button>
@@ -125,13 +123,13 @@
 
         <!-- S3 Flash Mode -->
         <div class="mode-group" id="s3-mode-group">
-          <div class="mode-label" data-i18n="s3ModeLabel">Flash Mode (ESP32-S3) — Choose Carefully</div>
+          <div class="mode-label" data-i18n="s3ModeLabel">Flash Mode (ESP32-S3)</div>
           <div class="mode-options">
             <label class="mode-card">
               <input type="radio" name="s3-mode" value="full" checked />
               <div>
                 <div class="mode-title" data-i18n="modeFullTitle">Full Partition Flash (First Time)</div>
-                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites the entire layout: bootloader, partition table, ota_data (8 MiB), and app. Required for blank or non-BlueKey boards.</div>
+                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, ota_data (8 MiB), and app. Required for blank or non-BlueKey boards.</div>
               </div>
             </label>
             <label class="mode-card">
@@ -161,10 +159,9 @@
       <!-- Step 2: Connect Device -->
       <section class="card" aria-labelledby="step2-title">
         <div class="card-head">
-          <span class="step-badge">2</span>
-          <div>
-            <h2 id="step2-title" data-i18n="step2Title">Connect Device (Download Mode)</h2>
-            <p class="card-desc" id="connect-guide"></p>
+          <div class="step-heading">
+            <span class="step-badge">2</span>
+            <h2 id="step2-title" data-i18n="step2Title">Connect Device</h2>
           </div>
         </div>
 
@@ -217,10 +214,9 @@
       <!-- Step 3: Flash -->
       <section class="card" aria-labelledby="step3-title">
         <div class="card-head">
-          <span class="step-badge">3</span>
-          <div>
+          <div class="step-heading">
+            <span class="step-badge">3</span>
             <h2 id="step3-title" data-i18n="step3Title">Flash Firmware</h2>
-            <p class="card-desc" data-i18n="step3Desc">Do not unplug the USB cable or close this tab while flashing.</p>
           </div>
         </div>
 

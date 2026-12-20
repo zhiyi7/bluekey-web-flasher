@@ -1002,7 +1002,6 @@ function renderSummaryAndButtons() {
   $('s3-mode-group').hidden = !isS3;
   $('connect-s3').hidden = !isS3;
   $('connect-rp2350').hidden = isS3;
-  $('connect-guide').textContent = isS3 ? t('s3Guide') : t('rpGuide');
   $('local-file-hint').innerHTML = isS3 ? t('localHintS3') : t('localHintRp');
   $('local-file').accept = isS3 ? '.bin' : '.uf2';
   $('local-file').multiple = isS3;
