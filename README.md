@@ -46,7 +46,7 @@ Provided strictly for testing and evaluation on development boards **without har
 
 ## Automation Architecture (Release → Sync → Deploy)
 
-This repository does **not** compile firmware — it only serves the web flasher and syncs published Release assets (same-origin static hosting avoids GitHub Release CORS blocks):
+Firmware and the web UI deploy independently. The browser still uses the web flasher's origin: `bluekey-flasher` routes `/manifest.json` and `/firmware/*` to the private `bluekey-firmware` Worker via a Cloudflare service binding. All other files come from the web Worker.
 
 1. Push a version tag (e.g. `v0.1.4`) to **`zhiyi7/bluekey`**.
    - Its `release.yml` workflow builds all 6 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
@@ -54,9 +54,11 @@ This repository does **not** compile firmware — it only serves the web flasher
    - Publishes all binaries + `release-manifest.json` to **`zhiyi7/bluekey` GitHub Releases**.
    - Sends a `repository_dispatch` (`bluekey-release`) event to `zhiyi7/bluekey-web-flasher` (when `FLASHER_DISPATCH_TOKEN` is set in `zhiyi7/bluekey`).
 2. **`zhiyi7/bluekey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml) (triggered only by `repository_dispatch` from `zhiyi7/bluekey` or manual `workflow_dispatch` — never by ordinary `push` to `main`):
-   - Downloads the Release assets, verifies every SHA-256 against `release-manifest.json`, stages them into `dist/firmware/<tag>/`, and writes `dist/manifest.json`.
-   - Runs `node --test tests/plan.test.mjs`.
-   - Deploys to Cloudflare via `wrangler deploy` (when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set in this repository's Secrets).
+   - Verifies every asset against `release-manifest.json`, stages binaries and the generated manifest under `.firmware-assets/`, and deploys them together via `wrangler deploy --config wrangler.firmware.jsonc`.
+   - Leaves the current firmware deployment untouched when no upstream Release exists. Publish a new tag for new firmware bytes rather than replacing a published tag's files.
+3. A UI change on `main` runs [Deploy Web Flasher UI](.github/workflows/deploy-web.yml). The UI deploys only `bluekey-flasher`; it neither downloads nor uploads any firmware. `dist/.assetsignore` also excludes any locally staged manifest and firmware from manual UI deployments.
+
+Both workflows use the same existing Cloudflare deployment credentials; no object storage is needed. For a new Cloudflare account, deploy `bluekey-firmware` with a populated asset directory before enabling the UI service binding.
 
 Secrets summary:
 - In **`zhiyi7/bluekey`**:
@@ -70,11 +72,11 @@ Secrets summary:
 ## Local Development
 
 ```sh
-node --test tests/plan.test.mjs
+node --test tests/*.test.mjs
 python3 scripts/serve.py
 ```
 
-Open <http://127.0.0.1:8788/>. Build artifacts (`dist/firmware/`, `dist/manifest.json`, `.wrangler/`) are excluded via `.gitignore` and never committed to this repository.
+Open <http://127.0.0.1:8788/>. Local preview can use files in `dist/firmware/` and `dist/manifest.json`. These and CI's `.firmware-assets/` are ignored by Git.
 
 ## Language Support
 

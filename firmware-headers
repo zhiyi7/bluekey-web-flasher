@@ -1,0 +1,8 @@
+/*
+  X-Content-Type-Options: nosniff
+
+/manifest.json
+  Cache-Control: no-store, max-age=0
+
+/firmware/*
+  Cache-Control: public, max-age=31536000, immutable

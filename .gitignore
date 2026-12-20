@@ -1,6 +1,7 @@
 .DS_Store
 dist/firmware/
 dist/manifest.json
+.firmware-assets/
 .wrangler/
 node_modules/
 *.zip
