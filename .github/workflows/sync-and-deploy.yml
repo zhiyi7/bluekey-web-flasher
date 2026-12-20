@@ -1,0 +1,132 @@
+name: Sync Release & Deploy Web Flasher
+
+on:
+  repository_dispatch:
+    types: [bluekey-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "BlueKey release tag to sync (leave empty for latest)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "dist/**"
+      - "tests/**"
+      - "wrangler.jsonc"
+      - ".github/workflows/sync-and-deploy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sync-and-deploy:
+    name: Sync BlueKey Release & Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${DISPATCH_TAG:-}}"
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release view --repo zhiyi7/bluekey --json tagName -q '.tagName' 2>/dev/null || true)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ -z "$TAG" ]; then
+            echo "No release published in zhiyi7/bluekey yet."
+          else
+            echo "Syncing BlueKey release: $TAG"
+          fi
+
+      - name: Download release assets & build dist/manifest.json
+        if: steps.rel.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          set -euo pipefail
+          rm -rf release-dl dist/firmware
+          mkdir -p release-dl
+          gh release download "$TAG" --repo zhiyi7/bluekey --dir release-dl
+          python3 - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+
+          dl = Path("release-dl")
+          out = Path("dist")
+          rm = json.loads((dl / "release-manifest.json").read_text())
+          version = rm["version"]
+          fw = out / "firmware" / version
+          fw.mkdir(parents=True, exist_ok=True)
+
+          builds = []
+          for b in rm["builds"]:
+              files = []
+              for f in b["files"]:
+                  src = dl / f["name"]
+                  data = src.read_bytes()
+                  actual = hashlib.sha256(data).hexdigest()
+                  assert actual == f["sha256"].lower(), f"SHA-256 mismatch for {f['name']}"
+                  shutil.copy2(src, fw / f["name"])
+                  entry = {
+                      "role": f["role"],
+                      "name": f["name"],
+                      "url": f"./firmware/{version}/{f['name']}",
+                      "sha256": f["sha256"],
+                  }
+                  if "address" in f:
+                      entry["address"] = f["address"]
+                  files.append(entry)
+              builds.append({**b, "files": files})
+
+          manifest = {
+              "schema_version": 1,
+              "updated_at": rm["built_at_utc"],
+              "default_channel": rm.get("channel", "stable"),
+              "note_i18n": {
+                  "en": f"Latest BlueKey release {version} synced from GitHub Releases (community-signed and unsigned test options).",
+                  "zh": f"已从 GitHub Releases 自动同步 BlueKey {version}（含社区签名版与无签名测试版）。"
+              },
+              "identities": [
+                  {
+                      "id": "bluekey",
+                      "label": "BlueKey Open-Source Default",
+                      "label_en": "BlueKey Open-Source Default",
+                      "label_zh": "BlueKey 开源默认身份",
+                      "requires_disclaimer": False
+                  }
+              ],
+              "releases": [
+                  {
+                      "version": version,
+                      "channel": rm.get("channel", "stable"),
+                      "commit": rm["commit"],
+                      "builds": builds,
+                  }
+              ],
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+          print(f"Synced {version} with {len(builds)} build(s).")
+          PY
+
+      - name: Fallback empty manifest when no release exists yet
+        if: steps.rel.outputs.tag == ''
+        run: cp manifest.example.json dist/manifest.json
+
+      - name: Run unit tests
+        run: node --test tests/plan.test.mjs && node --check dist/app.mjs && node --check dist/plan.mjs
+
+      - name: Deploy to Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy

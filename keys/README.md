@@ -1,6 +1,6 @@
 # Community Signing Public Keys
 
-These **public** keys are used solely for automated community-signed builds produced by GitHub Actions in [`zhiyi7/bluekey-web-flasher`](https://github.com/zhiyi7/bluekey-web-flasher). They are completely separate from any maintainer personal device keys.
+These **public** keys are used solely for automated community-signed release builds produced by GitHub Actions in [`zhiyi7/bluekey`](https://github.com/zhiyi7/bluekey) and published to its Releases page. They are completely separate from any maintainer personal device keys.
 
 | File | Target | Algorithm | SHA-256 of PEM |
 | --- | --- | --- | --- |

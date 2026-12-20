@@ -28,7 +28,7 @@ Built automatically from open-source `zhiyi7/bluekey` commits in GitHub Actions 
   - Does **not** prevent physical hardware attacks, side-channel attacks, or bugs in the firmware itself.
   - Still relies on trusting the GitHub Actions CI pipeline. For zero third-party trust, build from source and sign with your own private keys.
 - **Key custody & remote data access**
-  - Dedicated community private keys (separate from maintainer personal keys) are controlled by the project maintainer (`zhiyi7`) and stored only as encrypted **GitHub Actions Secrets** (`BLUEKEY_COMMUNITY_S3_SIGNING_KEY`, `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY`). They are never committed to this repo or sent to browsers.
+  - Dedicated community private keys (separate from maintainer personal keys) are controlled by the project maintainer (`zhiyi7`) and stored only as encrypted **GitHub Actions Secrets** (`BLUEKEY_COMMUNITY_S3_SIGNING_KEY`, `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY`) in `zhiyi7/bluekey`. They are never committed to either repo or sent to browsers.
   - Holding the signing key gives **zero** remote access to your hardware, Vault records, passkeys, OATH secrets, or PINs. BlueKey has no cloud backend, no telemetry, and no auto-update mechanism.
   - **Honest caveat:** If you later voluntarily download and flash a future malicious update signed by that key, that code could access device data once executed. You can always audit the source, verify builds, or sign with your own key.
 
@@ -44,17 +44,28 @@ Provided strictly for testing and evaluation on development boards **without har
 | Partition table | Newly written / overwritten | Verified via MD5 only — never modified |
 | Vault & BLE pairings | Old data from another layout becomes unusable | Preserved untouched |
 
-## Automation (GitHub Actions)
+## Automation Architecture (Release → Sync → Deploy)
 
-[`.github/workflows/build-and-deploy.yml`](./.github/workflows/build-and-deploy.yml) builds all 6 open-source default-identity targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 4 MiB` × signed/unsigned), verifies signatures, generates `manifest.json`, runs tests, and deploys to Cloudflare when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
+This repository does **not** compile firmware — it only serves the web flasher and syncs published Release assets (same-origin static hosting avoids GitHub Release CORS blocks):
 
-Required repository secrets:
-- `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` — RSA-3072 private PEM matching [`keys/community-s3.pub.pem`](./keys/community-s3.pub.pem)
-- `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` — secp256k1 private PEM matching [`keys/community-rp2350.pub.pem`](./keys/community-rp2350.pub.pem)
+1. Push a version tag (e.g. `v0.1.4`) to **`zhiyi7/bluekey`**.
+   - Its `release.yml` workflow builds all 6 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
+   - Signs community builds using `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` and `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` stored in `zhiyi7/bluekey` Actions Secrets.
+   - Publishes all binaries + `release-manifest.json` to **`zhiyi7/bluekey` GitHub Releases**.
+   - Sends a `repository_dispatch` (`bluekey-release`) event to `zhiyi7/bluekey-web-flasher` (when `FLASHER_DISPATCH_TOKEN` is set in `zhiyi7/bluekey`).
+2. **`zhiyi7/bluekey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml):
+   - Downloads the Release assets, verifies every SHA-256 against `release-manifest.json`, stages them into `dist/firmware/<tag>/`, and writes `dist/manifest.json`.
+   - Runs `node --test tests/plan.test.mjs`.
+   - Deploys to Cloudflare via `wrangler deploy` (when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set in this repository's Secrets).
 
-Optional auto-deploy secrets:
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
+Secrets summary:
+- In **`zhiyi7/bluekey`**:
+  - `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` (RSA-3072 private PEM matching [`keys/community-s3.pub.pem`](./keys/community-s3.pub.pem))
+  - `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` (secp256k1 private PEM matching [`keys/community-rp2350.pub.pem`](./keys/community-rp2350.pub.pem))
+  - `FLASHER_DISPATCH_TOKEN` (optional fine-grained PAT with `Contents: Read and write` scoped to `zhiyi7/bluekey-web-flasher` for instant trigger)
+- In **`zhiyi7/bluekey-web-flasher`**:
+  - `CLOUDFLARE_API_TOKEN` (Cloudflare API token with Workers Scripts Edit permission)
+  - `CLOUDFLARE_ACCOUNT_ID`
 
 ## Local Development
 
@@ -78,7 +89,7 @@ Automatically detects your browser language (`zh*` → 中文, otherwise English
 
 独立的 [BlueKey](https://github.com/zhiyi7/bluekey) 浏览器在线刷机工具，免装 ESP-IDF、Pico SDK 或 Python 环境，打开 Chrome / Edge 即可刷写 **ESP32-S3（4/8 MiB）** 与 **RP2350-Zero（4 MiB）**。
 
-- **社区签名版**：由 GitHub Actions 使用独立社区密钥对签名（公钥公开在 [`keys/`](./keys/)，私钥仅以加密 Secret 存放在本仓库 Actions Credentials 中）。无法在没有物理接触硬件的情况下远程读取设备数据；但不自动开启硬件保护，也不能替代你自己构建和自签。
+- **社区签名版**：在 `zhiyi7/bluekey` 打 `v*` tag 时由 GitHub Actions 使用独立社区密钥对签名并发布到 Releases（公钥公开在 [`keys/`](./keys/)，私钥仅存 `zhiyi7/bluekey` Actions Secrets 中）。本仓库只负责自动拉取 Release 资源到同源静态目录（规避浏览器直连 GitHub Release 的 CORS 限制）并部署网页。
 - **无签名版**：仅用于未开启硬件保护开发板的功能体验与测试，不提供任何安全保证。
 - **ESP32-S3 两种模式**：
   - **首次全分区刷写**：写入 `bootloader`、分区表、`ota_data`（8 MiB）和应用固件，建立完整 BlueKey 分区布局。

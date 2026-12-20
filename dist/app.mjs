@@ -52,7 +52,7 @@ const I18N = {
     ],
     signedCustodyTitle: 'Who controls the private key?',
     signedCustodyText:
-      'Dedicated community signing keys (separate from personal developer keys) are controlled by the BlueKey maintainer (zhiyi7) and stored exclusively as encrypted GitHub Actions Secrets in zhiyi7/bluekey-web-flasher. Private keys are never committed to the repo or shipped to browsers.',
+      'Dedicated community signing keys (separate from personal developer keys) are controlled by the BlueKey maintainer (zhiyi7) and stored exclusively as encrypted GitHub Actions Secrets in zhiyi7/bluekey. Private keys are never committed to either repo or shipped to browsers.',
     signedPubKeyLink: 'View public keys & verification guide →',
     signedDataTitle: 'Can the key holder read your data remotely?',
     signedDataText:
@@ -231,7 +231,7 @@ const I18N = {
     ],
     signedCustodyTitle: '签名私钥由谁掌控？',
     signedCustodyText:
-      '社区签名版使用独立于开发者个人日常设备的专用密钥对，由项目维护者（zhiyi7）掌控，私钥仅以加密 Secret 形式存放在 GitHub 仓库 zhiyi7/bluekey-web-flasher 的 Actions Credentials 中，永不写入仓库或下发至浏览器。',
+      '社区签名版使用独立于开发者个人日常设备的专用密钥对，由项目维护者（zhiyi7）掌控，私钥仅以加密 Secret 形式存放在 GitHub 仓库 zhiyi7/bluekey 的 Actions Secrets 中，永不写入仓库或下发至浏览器。',
     signedPubKeyLink: '查看公钥与独立验签方法 →',
     signedDataTitle: '无法物理接触硬件时，掌控私钥的人能否拿到你的数据？',
     signedDataText:
