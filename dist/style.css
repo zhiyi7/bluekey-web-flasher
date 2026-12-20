@@ -271,7 +271,7 @@ code {
   margin-top: 22px;
 }
 
-.choice-group:first-of-type {
+.card-head + .choice-group {
   margin-top: 0;
 }
 
@@ -372,6 +372,21 @@ code {
   color: var(--text-subtle);
   margin-top: 2px;
   line-height: 1.45;
+}
+
+.card-build-meta {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(27, 28, 29, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  line-height: 1.35;
+}
+
+.mode-card:has(input:checked) .card-build-meta {
+  border-top-color: rgba(26, 115, 232, 0.18);
+  color: var(--accent-ink);
 }
 
 /* Corner ? and yellow ! icons */
@@ -529,25 +544,47 @@ code {
 
 .mode-compare td { color: var(--text-muted); }
 
-/* Step 2 hardware sequence chips */
+/* Step 2 hardware sequence — unmistakably non-clickable plain instruction line */
 .steps-inline {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.step-item {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 18px;
-}
-
-.step-chip {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
+  color: var(--text-muted);
 }
 
-.step-arrow { color: var(--text-subtle); font-size: 13px; }
+.step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-subtle);
+  color: var(--text-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.step-item:not(:last-child)::after {
+  content: "›";
+  margin-left: 14px;
+  color: #b0b6be;
+  font-size: 17px;
+  line-height: 1;
+}
 
 .action-row {
   display: flex;
@@ -585,12 +622,14 @@ code {
 }
 
 .btn-ghost {
-  background: var(--surface);
-  color: var(--text);
+  background: transparent;
+  color: var(--accent-ink);
+  border: 1px solid var(--hairline);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--surface-hover);
+  background: var(--surface);
+  border-color: #c7ced8;
 }
 
 .btn-danger {

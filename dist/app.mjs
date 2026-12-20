@@ -108,12 +108,12 @@ const I18N = {
     s3Guide: 'Hold BOOT, briefly press RESET, release BOOT, then click "Select Device".',
     rpGuide:
       'Hold BOOTSEL while plugging in USB until the RP2350 drive mounts. Write directly or download UF2 and drag it onto the drive.',
-    s3Step1: '① Hold BOOT',
-    s3Step2: '② Press RESET',
-    s3Step3: '③ Release BOOT',
-    rpStep1: '① Hold BOOTSEL',
-    rpStep2: '② Plug in USB',
-    rpStep3: '③ RP2350 drive mounts',
+    s3Step1: 'Hold BOOT',
+    s3Step2: 'Press RESET',
+    s3Step3: 'Release BOOT',
+    rpStep1: 'Hold BOOTSEL',
+    rpStep2: 'Plug in USB',
+    rpStep3: 'RP2350 drive mounts',
     btnConnectS3: 'Select Device (USB Serial)',
     btnConnectAll: 'Show All Serial Ports',
     btnDisconnect: 'Disconnect',
@@ -296,12 +296,12 @@ const I18N = {
     step2Title: '连接设备（进入下载模式）',
     s3Guide: '按住板上的 BOOT 键，短按一次 RESET，然后松开 BOOT 键，再点击「选择设备」。',
     rpGuide: '按住板上的 BOOTSEL 键插入 USB，电脑会出现 RP2350 盘符。支持直接写入或下载后手动拖入。',
-    s3Step1: '① 按住 BOOT',
-    s3Step2: '② 短按 RESET',
-    s3Step3: '③ 松开 BOOT',
-    rpStep1: '① 按住 BOOTSEL',
-    rpStep2: '② 插入 USB',
-    rpStep3: '③ 出现 RP2350 盘符',
+    s3Step1: '按住 BOOT',
+    s3Step2: '短按 RESET',
+    s3Step3: '松开 BOOT',
+    rpStep1: '按住 BOOTSEL',
+    rpStep2: '插入 USB',
+    rpStep3: '出现 RP2350 盘符',
     btnConnectS3: '选择设备（USB 串口）',
     btnConnectAll: '显示全部串口',
     btnDisconnect: '断开连接',
@@ -874,32 +874,63 @@ function renderManifestNotice() {
   }
 }
 
+function formatCompactBuildMeta(found) {
+  if (!found) return '';
+  const { release, build } = found;
+  const datePart = build.built_at_utc ? build.built_at_utc.slice(0, 10) : '';
+  const commitPart = release.commit ? release.commit.slice(0, 7) : '';
+  const filesPart = Array.isArray(build.files)
+    ? (state.lang === 'zh' ? `${build.files.length} 文件` : `${build.files.length} file${build.files.length > 1 ? 's' : ''}`)
+    : '';
+  return [release.version, commitPart, datePart, filesPart].filter(Boolean).join(' · ');
+}
+
+function findLatestForSigning(signed) {
+  const rel = state.manifest.releases.find(r =>
+    r.builds.some(
+      b =>
+        b.board === state.board &&
+        Number(b.flash_mib) === state.flashMiB &&
+        b.identity === state.identity &&
+        Boolean(b.signed) === Boolean(signed),
+    ),
+  );
+  if (!rel) return null;
+  return findManifestBuild(state.manifest, {
+    board: state.board,
+    flashMiB: state.flashMiB,
+    identity: state.identity,
+    version: rel.version,
+    signed,
+  });
+}
+
 function renderManifestMeta() {
+  const signedFound = findLatestForSigning(true);
+  const unsignedFound = findLatestForSigning(false);
+
+  const metaSigned = $('meta-signed');
+  const metaUnsigned = $('meta-unsigned');
+  if (metaSigned) {
+    const txt = formatCompactBuildMeta(signedFound);
+    metaSigned.textContent = txt;
+    metaSigned.hidden = !txt;
+  }
+  if (metaUnsigned) {
+    const txt = formatCompactBuildMeta(unsignedFound);
+    metaUnsigned.textContent = txt;
+    metaUnsigned.hidden = !txt;
+  }
+
+  // Only show the fallback box below if no build matches at all
   const box = $('manifest-meta');
-  const found = state.version
-    ? findManifestBuild(state.manifest, {
-        board: state.board,
-        flashMiB: state.flashMiB,
-        identity: state.identity,
-        version: state.version,
-        signed: state.signing === 'signed',
-      })
-    : null;
-  if (!found) {
+  if (!signedFound && !unsignedFound) {
     box.className = 'firmware-meta';
     box.textContent = t('noOnlineCombo');
-    return;
+    box.hidden = false;
+  } else {
+    box.hidden = true;
   }
-  const { release, build } = found;
-  box.className = 'firmware-meta';
-  const bits = [
-    `${t('metaVersion')}: ${release.version}`,
-    build.signed ? t('metaSigned') : t('metaUnsigned'),
-    build.built_at_utc ? `${t('metaBuilt')}: ${build.built_at_utc}` : '',
-    release.commit ? `${t('metaCommit')}: ${release.commit.slice(0, 8)}` : '',
-    Array.isArray(build.files) ? `${t('metaFiles')}: ${build.files.length}` : '',
-  ].filter(Boolean);
-  box.textContent = bits.join(' · ');
 }
 
 function renderLocalMeta() {

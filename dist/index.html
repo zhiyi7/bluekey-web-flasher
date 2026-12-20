@@ -94,6 +94,7 @@
                 <div class="mode-card-body">
                   <div class="mode-title" data-i18n="optSignedTitle">BlueKey Signed</div>
                   <div class="mode-desc" data-i18n="optSignedDesc">Community key · verifiable origin &amp; integrity</div>
+                  <div class="card-build-meta" id="meta-signed" hidden></div>
                 </div>
                 <button type="button" class="info-icon info-icon-help" id="btn-info-signed" aria-label="About BlueKey Signed build" title="Security &amp; key custody details">?</button>
               </label>
@@ -102,13 +103,14 @@
                 <div class="mode-card-body">
                   <div class="mode-title" data-i18n="optUnsignedTitle">Unsigned</div>
                   <div class="mode-desc" data-i18n="optUnsignedDesc">Testing only · no security guarantee</div>
+                  <div class="card-build-meta" id="meta-unsigned" hidden></div>
                 </div>
                 <button type="button" class="info-icon info-icon-warn" id="btn-info-unsigned" aria-label="Unsigned firmware warning" title="Unsigned firmware warning">!</button>
               </label>
             </div>
           </div>
 
-          <div class="firmware-meta" id="manifest-meta"></div>
+          <div class="firmware-meta" id="manifest-meta" hidden></div>
         </div>
 
         <!-- Local File Source -->
@@ -167,13 +169,11 @@
 
         <!-- ESP32-S3 Connection Panel -->
         <div id="connect-s3">
-          <div class="steps-inline">
-            <span class="step-chip" data-i18n="s3Step1">① Hold BOOT</span>
-            <span class="step-arrow">→</span>
-            <span class="step-chip" data-i18n="s3Step2">② Press RESET</span>
-            <span class="step-arrow">→</span>
-            <span class="step-chip" data-i18n="s3Step3">③ Release BOOT</span>
-          </div>
+          <ol class="steps-inline">
+            <li class="step-item"><span class="step-num">1</span><span data-i18n="s3Step1">Hold BOOT</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-i18n="s3Step2">Press RESET</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-i18n="s3Step3">Release BOOT</span></li>
+          </ol>
 
           <div class="action-row">
             <button type="button" class="btn btn-primary" id="btn-connect-s3" data-i18n="btnConnectS3">Select Device (USB Serial)</button>
@@ -191,13 +191,11 @@
 
         <!-- RP2350 Connection Panel -->
         <div id="connect-rp2350" hidden>
-          <div class="steps-inline">
-            <span class="step-chip" data-i18n="rpStep1">① Hold BOOTSEL</span>
-            <span class="step-arrow">→</span>
-            <span class="step-chip" data-i18n="rpStep2">② Plug in USB</span>
-            <span class="step-arrow">→</span>
-            <span class="step-chip" data-i18n="rpStep3">③ RP2350 drive mounts</span>
-          </div>
+          <ol class="steps-inline">
+            <li class="step-item"><span class="step-num">1</span><span data-i18n="rpStep1">Hold BOOTSEL</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-i18n="rpStep2">Plug in USB</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-i18n="rpStep3">RP2350 drive mounts</span></li>
+          </ol>
 
           <div class="action-row">
             <button type="button" class="btn btn-primary" id="btn-pick-rp2350" data-i18n="btnPickRp">Select RP2350 Drive</button>
