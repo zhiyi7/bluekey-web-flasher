@@ -1,0 +1,12 @@
+.DS_Store
+dist/firmware/
+dist/manifest.json
+.wrangler/
+node_modules/
+*.zip
+__pycache__/
+# Never commit private keys (public keys *.pub.pem are allowed)
+*.pem
+!*.pub.pem
+*.key
+*.age

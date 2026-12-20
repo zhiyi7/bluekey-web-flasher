@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Local preview server for BlueKey Web Flasher (serves dist/ on 127.0.0.1:8788)."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "dist"
+
+
+class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "text/javascript; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+    }
+
+
+if __name__ == "__main__":
+    server = ThreadingHTTPServer(("127.0.0.1", 8788), partial(Handler, directory=str(ROOT)))
+    print("BlueKey Web Flasher preview: http://127.0.0.1:8788/")
+    server.serve_forever()

@@ -1,0 +1,288 @@
+name: Build and Deploy BlueKey Firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "BlueKey tag or branch to build (e.g. main or v0.1.3)"
+        required: false
+        default: "main"
+      channel:
+        description: "Release channel"
+        required: false
+        default: "stable"
+  schedule:
+    # Weekly check on Monday 02:00 UTC (optional; manual dispatch always works)
+    - cron: "0 2 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-s3:
+    name: Build ESP32-S3 (${{ matrix.flash_mib }} MiB, ${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flash_mib: [4, 8]
+        mode: [signed, unsigned]
+    steps:
+      - name: Checkout bluekey-web-flasher
+        uses: actions/checkout@v4
+        with:
+          path: flasher
+
+      - name: Checkout bluekey firmware source
+        uses: actions/checkout@v4
+        with:
+          repository: zhiyi7/bluekey
+          ref: ${{ inputs.ref || 'main' }}
+          path: bluekey
+
+      - name: Pull official ESP-IDF container
+        run: docker pull espressif/idf:v6.1.1
+
+      - name: Install uv and esptool
+        uses: astral-sh/setup-uv@v5
+      - run: uv tool run --from 'esptool==5.7.0' espsecure --help >/dev/null
+
+      - name: Install BlueKey S3 dependencies (LittleFS)
+        working-directory: bluekey
+        run: python3 tools/bluekey_device.py --board esp32-s3 --only sdk-install
+
+      - name: Build & verify ESP32-S3 (unsigned)
+        if: matrix.mode == 'unsigned'
+        working-directory: bluekey
+        run: |
+          BLUEKEY_USB_IDENTITY_CONFIG="$PWD/protocol/usb-identity.json" \
+          python3 tools/bluekey_device.py --board esp32-s3 \
+            --flash-mib ${{ matrix.flash_mib }} --profile production --unsigned \
+            --only sdk-check,build,verify
+
+      - name: Build, sign & verify ESP32-S3 (community signed)
+        if: matrix.mode == 'signed'
+        working-directory: bluekey
+        env:
+          BLUEKEY_COMMUNITY_S3_SIGNING_KEY: ${{ secrets.BLUEKEY_COMMUNITY_S3_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$BLUEKEY_COMMUNITY_S3_SIGNING_KEY"
+          PUB="$GITHUB_WORKSPACE/flasher/keys/community-s3.pub.pem"
+          printf '%s' "$BLUEKEY_COMMUNITY_S3_SIGNING_KEY" | \
+            BLUEKEY_USB_IDENTITY_CONFIG="$PWD/protocol/usb-identity.json" \
+            BLUEKEY_S3_SIGNING_KEY=- \
+            BLUEKEY_S3_SIGNING_PUBKEY="$PUB" \
+            python3 tools/bluekey_device.py --board esp32-s3 \
+              --flash-mib ${{ matrix.flash_mib }} --profile production \
+              --only sdk-check,build,sign,verify
+
+      - name: Collect S3 artifacts
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/out/esp32-s3-${{ matrix.flash_mib }}m-${{ matrix.mode }}"
+          mkdir -p "$OUT"
+          if [ "${{ matrix.flash_mib }}" = "4" ]; then
+            SRC="$GITHUB_WORKSPACE/bluekey/firmware/build/s3-supermini-factory-4m-quiet"
+          else
+            SRC="$GITHUB_WORKSPACE/bluekey/firmware/build/s3-supermini-8m-quiet"
+          fi
+          if [ "${{ matrix.mode }}" = "unsigned" ]; then
+            SRC="${SRC}-unsigned"
+            cp "$SRC/bootloader/bootloader.bin" "$SRC/partition_table/partition-table.bin" "$SRC/bluekey.bin" "$SRC/bluekey-flash.json" "$OUT/"
+            if [ "${{ matrix.flash_mib }}" = "8" ] && [ ! -f "$SRC/ota_data_initial.bin" ]; then
+              python3 -c 'import pathlib, sys; pathlib.Path(sys.argv[1]).write_bytes(b"\xff"*8192)' "$OUT/ota_data_initial.bin"
+            elif [ -f "$SRC/ota_data_initial.bin" ]; then
+              cp "$SRC/ota_data_initial.bin" "$OUT/"
+            fi
+          else
+            cp "$SRC/bootloader/bootloader.signed.bin" "$SRC/partition_table/partition-table.bin" "$SRC/bluekey.signed.bin" "$SRC/bluekey-flash.json" "$OUT/"
+            if [ -f "$SRC/ota_data_initial.bin" ]; then
+              cp "$SRC/ota_data_initial.bin" "$OUT/"
+            elif [ "${{ matrix.flash_mib }}" = "8" ]; then
+              python3 -c 'import pathlib, sys; pathlib.Path(sys.argv[1]).write_bytes(b"\xff"*8192)' "$OUT/ota_data_initial.bin"
+            fi
+          fi
+          git -C "$GITHUB_WORKSPACE/bluekey" rev-parse HEAD > "$OUT/commit.txt"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-s3-${{ matrix.flash_mib }}m-${{ matrix.mode }}
+          path: out/esp32-s3-${{ matrix.flash_mib }}m-${{ matrix.mode }}
+
+  build-rp2350:
+    name: Build RP2350-Zero (4 MiB, ${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [signed, unsigned]
+    steps:
+      - name: Checkout bluekey-web-flasher
+        uses: actions/checkout@v4
+        with:
+          path: flasher
+
+      - name: Checkout bluekey firmware source
+        uses: actions/checkout@v4
+        with:
+          repository: zhiyi7/bluekey
+          ref: ${{ inputs.ref || 'main' }}
+          path: bluekey
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib cmake ninja-build build-essential pkg-config libusb-1.0-0-dev libmbedtls-dev
+
+      - name: Build picotool with Mbed TLS
+        run: |
+          git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/pico-sdk.git /tmp/pico-sdk
+          git clone --depth 1 --branch 2.2.0 https://github.com/raspberrypi/picotool.git /tmp/picotool
+          PICO_SDK_PATH=/tmp/pico-sdk cmake -S /tmp/picotool -B /tmp/picotool-build -G Ninja -DHAS_MBEDTLS=1
+          cmake --build /tmp/picotool-build -j
+          sudo cp /tmp/picotool-build/picotool /usr/local/bin/picotool
+
+      - name: Install BlueKey RP2350 SDK sources
+        working-directory: bluekey
+        run: python3 tools/bluekey_device.py --board rp2350 --picotool /usr/local/bin/picotool --only sdk-install
+
+      - name: Build RP2350-Zero (unsigned)
+        if: matrix.mode == 'unsigned'
+        working-directory: bluekey
+        run: |
+          set -euo pipefail
+          BLUEKEY_USB_IDENTITY_CONFIG="$PWD/protocol/usb-identity.json" \
+          python3 tools/bluekey_device.py --board rp2350 --picotool /usr/local/bin/picotool \
+            --build-dir "$PWD/firmware/build/rp2350-zero-unsigned" --only sdk-check,build
+          /usr/local/bin/picotool uf2 convert firmware/build/rp2350-zero-unsigned/bluekey_rp2350_zero.elf \
+            firmware/build/rp2350-zero-unsigned/bluekey_rp2350_zero.uf2 --abs-block 0x100fff00
+
+      - name: Build, sign & verify RP2350-Zero (community signed)
+        if: matrix.mode == 'signed'
+        working-directory: bluekey
+        env:
+          BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY: ${{ secrets.BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY"
+          PUB="$GITHUB_WORKSPACE/flasher/keys/community-rp2350.pub.pem"
+          printf '%s' "$BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY" | \
+            BLUEKEY_USB_IDENTITY_CONFIG="$PWD/protocol/usb-identity.json" \
+            BLUEKEY_RP2350_SIGNING_KEY=- \
+            BLUEKEY_RP2350_SIGNING_PUBKEY="$PUB" \
+            python3 tools/bluekey_device.py --board rp2350 --picotool /usr/local/bin/picotool \
+              --build-dir "$PWD/firmware/build/rp2350-zero-signed" --only sdk-check,build,sign,verify
+
+      - name: Collect RP2350 artifact
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/out/rp2350-zero-4m-${{ matrix.mode }}"
+          mkdir -p "$OUT"
+          if [ "${{ matrix.mode }}" = "unsigned" ]; then
+            cp "$GITHUB_WORKSPACE/bluekey/firmware/build/rp2350-zero-unsigned/bluekey_rp2350_zero.uf2" "$OUT/bluekey-rp2350-zero-unsigned.uf2"
+          else
+            cp "$GITHUB_WORKSPACE/bluekey/firmware/build/rp2350-zero-signed/bluekey_rp2350_zero.signed.uf2" "$OUT/bluekey-rp2350-zero-signed.uf2"
+          fi
+          git -C "$GITHUB_WORKSPACE/bluekey" rev-parse HEAD > "$OUT/commit.txt"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rp2350-zero-4m-${{ matrix.mode }}
+          path: out/rp2350-zero-4m-${{ matrix.mode }}
+
+  assemble-and-deploy:
+    needs: [build-s3, build-rp2350]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble dist/firmware and manifest.json
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, shutil
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          art = Path("artifacts")
+          out = Path("dist")
+          now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          commit = (art / "esp32-s3-4m-signed/commit.txt").read_text().strip()
+          version = f"build-{commit[:8]}"
+          fw = out / "firmware" / version
+
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+
+          builds = []
+          for mib in (4, 8):
+              for mode, signed in (("signed", True), ("unsigned", False)):
+                  src = art / f"esp32-s3-{mib}m-{mode}"
+                  dst = fw / f"esp32-s3-{mib}m-{mode}"
+                  dst.mkdir(parents=True, exist_ok=True)
+                  bl = "bootloader.signed.bin" if signed else "bootloader.bin"
+                  app = "bluekey.signed.bin" if signed else "bluekey.bin"
+                  names = [bl, "partition-table.bin", app]
+                  if mib == 8:
+                      names.append("ota_data_initial.bin")
+                  for n in names:
+                      shutil.copy2(src / n, dst / n)
+                  base = f"./firmware/{version}/esp32-s3-{mib}m-{mode}"
+                  files = [
+                      {"role": "bootloader", "name": bl, "address": 0x0, "url": f"{base}/{bl}", "sha256": sha(dst / bl)},
+                      {"role": "partition_table", "name": "partition-table.bin", "address": 0xF000 if mib == 4 else 0x10000, "url": f"{base}/partition-table.bin", "sha256": sha(dst / "partition-table.bin")},
+                  ]
+                  if mib == 8:
+                      files.append({"role": "otadata", "name": "ota_data_initial.bin", "address": 0x1D000, "url": f"{base}/ota_data_initial.bin", "sha256": sha(dst / "ota_data_initial.bin")})
+                  files.append({"role": "app", "name": app, "address": 0x10000 if mib == 4 else 0x20000, "url": f"{base}/{app}", "sha256": sha(dst / app)})
+                  builds.append({"board": "esp32-s3", "flash_mib": mib, "identity": "bluekey", "profile": "production", "signed": signed, "built_at_utc": now, "files": files})
+
+          for mode, signed in (("signed", True), ("unsigned", False)):
+              src = art / f"rp2350-zero-4m-{mode}"
+              dst = fw / f"rp2350-zero-4m-{mode}"
+              dst.mkdir(parents=True, exist_ok=True)
+              fn = f"bluekey-rp2350-zero-{mode}.uf2"
+              shutil.copy2(src / fn, dst / fn)
+              builds.append({
+                  "board": "rp2350-zero", "flash_mib": 4, "identity": "bluekey", "profile": "release", "signed": signed, "built_at_utc": now,
+                  "files": [{"role": "uf2", "name": fn, "url": f"./firmware/{version}/rp2350-zero-4m-{mode}/{fn}", "sha256": sha(dst / fn)}],
+              })
+
+          manifest = {
+              "schema_version": 1,
+              "updated_at": now,
+              "default_channel": "${{ inputs.channel || 'stable' }}",
+              "note_i18n": {
+                  "en": "Automated open-source BlueKey builds (community-signed and unsigned test options) for ESP32-S3 (4/8 MiB) and RP2350-Zero (4 MiB).",
+                  "zh": "基于开源默认身份自动构建的 BlueKey 固件（含社区签名版与无签名测试版），支持 ESP32-S3（4/8 MiB）与 RP2350-Zero（4 MiB）。"
+              },
+              "identities": [
+                  {
+                      "id": "bluekey",
+                      "label": "BlueKey Open-Source Default",
+                      "label_en": "BlueKey Open-Source Default",
+                      "label_zh": "BlueKey 开源默认身份",
+                      "requires_disclaimer": False
+                  }
+              ],
+              "releases": [{"version": version, "channel": "${{ inputs.channel || 'stable' }}", "commit": commit, "builds": builds}]
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+          PY
+
+      - name: Run unit tests
+        run: node --test tests/plan.test.mjs && node --check dist/app.mjs && node --check dist/plan.mjs
+
+      - name: Deploy to Cloudflare (when secrets are configured)
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy

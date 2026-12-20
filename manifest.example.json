@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "updated_at": null,
+  "default_channel": "stable",
+  "note_i18n": {
+    "en": "Latest unsigned test builds. Testing only — no security guarantee.",
+    "zh": "最新无签名测试版。仅供测试使用，不提供任何安全保证。"
+  },
+  "identities": [
+    {
+      "id": "bluekey",
+      "label": "BlueKey Open-Source Default",
+      "label_en": "BlueKey Open-Source Default",
+      "label_zh": "BlueKey 开源默认身份",
+      "description": "Default open-source USB identity (unsigned test build)."
+    }
+  ],
+  "releases": []
+}

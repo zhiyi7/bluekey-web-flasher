@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlueKey Web Flasher</title>
+  <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 4 MiB). Supports community-signed and unsigned test builds." />
+  <link rel="icon" href="./assets/logo.png" type="image/png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/logo.png" alt="BlueKey" class="brand-logo" width="32" height="32" />
+        <div>
+          <div class="brand-title">BlueKey Web Flasher</div>
+          <div class="brand-sub" data-i18n="brandSub">Zero-setup browser flasher · ESP32-S3 &amp; RP2350-Zero</div>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill" id="browser-pill">Checking browser…</span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <a class="link-btn" href="https://github.com/zhiyi7/bluekey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
+        <a class="link-btn" href="https://github.com/zhiyi7/bluekey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">BlueKey Source</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- High-visibility Unsigned Firmware Warning (shown when Unsigned is selected) -->
+      <div class="unsigned-banner" id="unsigned-banner" role="alert">
+        <div class="unsigned-icon" aria-hidden="true">⚠</div>
+        <div>
+          <div class="unsigned-title" data-i18n="unsignedTitle">Unsigned Firmware — Testing Only · No Security Guarantee</div>
+          <div class="unsigned-desc" data-i18n="unsignedDesc">
+            Unsigned builds are provided strictly for testing and evaluation on development boards without hardware protection enabled.
+            Do <strong>not</strong> use unsigned firmware to store real credentials, passkeys, or sensitive data. No security warranty or authenticity guarantee is provided.
+          </div>
+        </div>
+      </div>
+
+      <!-- Signed Firmware Security & Trust Disclosure (shown when BlueKey Signed is selected) -->
+      <section class="signed-panel" id="signed-panel" hidden aria-labelledby="signed-panel-title">
+        <div class="signed-head">
+          <div class="signed-icon" aria-hidden="true">✓</div>
+          <div>
+            <h2 id="signed-panel-title" data-i18n="signedTitle">BlueKey Community-Signed Build — Security &amp; Key Custody</h2>
+            <p class="signed-sub" data-i18n="signedSub">Transparent disclosure of what this signature guarantees, what it does not, and who holds the signing key.</p>
+          </div>
+        </div>
+        <div class="signed-grid">
+          <div class="signed-box signed-box-ok">
+            <h3 data-i18n="signedGuaranteesTitle">What it guarantees</h3>
+            <ul id="signed-guarantees-list"></ul>
+          </div>
+          <div class="signed-box signed-box-warn">
+            <h3 data-i18n="signedLimitsTitle">What it does NOT guarantee</h3>
+            <ul id="signed-limits-list"></ul>
+          </div>
+          <div class="signed-box signed-box-info">
+            <h3 data-i18n="signedCustodyTitle">Who controls the private key?</h3>
+            <p id="signed-custody-text"></p>
+            <div class="signed-key-links">
+              <a href="https://github.com/zhiyi7/bluekey-web-flasher/tree/main/keys" target="_blank" rel="noopener noreferrer" data-i18n="signedPubKeyLink">View public keys &amp; verification guide →</a>
+            </div>
+          </div>
+          <div class="signed-box signed-box-info">
+            <h3 data-i18n="signedDataTitle">Can the key holder read your data remotely?</h3>
+            <p id="signed-data-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="intro">
+        <h1 data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
+        <p data-i18n="heroDesc">No ESP-IDF, Pico SDK, or Python required. Pick your board and flash size, connect in download mode, and flash directly from your browser.</p>
+      </section>
+
+      <div class="notice notice-info" id="manifest-notice" hidden></div>
+
+      <!-- Step 1: Select Firmware -->
+      <section class="card" aria-labelledby="step1-title">
+        <div class="card-head">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 id="step1-title" data-i18n="step1Title">Select Firmware</h2>
+            <p class="card-desc" data-i18n="step1Desc">Choose a published community-signed or unsigned build, or import local image files.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Firmware source">
+            <button type="button" class="seg-btn is-active" data-source="manifest" role="tab" aria-selected="true" data-i18n="srcOnline">Online</button>
+            <button type="button" class="seg-btn" data-source="local" role="tab" aria-selected="false" data-i18n="srcLocal">Local File</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="board-select" data-i18n="labelBoard">Board / MCU</label>
+            <select id="board-select">
+              <option value="esp32-s3" data-i18n="boardS3">ESP32-S3 SuperMini (USB + BLE)</option>
+              <option value="rp2350-zero" data-i18n="boardRp">RP2350-Zero (USB, UF2)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="flash-select" data-i18n="labelFlash">Flash Size</label>
+            <select id="flash-select">
+              <option value="4">4 MiB</option>
+              <option value="8">8 MiB</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Online Manifest Source -->
+        <div id="source-manifest">
+          <div class="grid-3" style="margin-top: 14px;">
+            <div class="field">
+              <label for="variant-select" data-i18n="labelVariant">USB Identity Variant</label>
+              <select id="variant-select"></select>
+              <div class="variant-ack" id="variant-ack" hidden></div>
+            </div>
+            <div class="field">
+              <label for="signing-select" data-i18n="labelSigning">Build Type</label>
+              <select id="signing-select">
+                <option value="signed" data-i18n="optSigned">BlueKey Signed (Community Key)</option>
+                <option value="unsigned" data-i18n="optUnsigned">Unsigned (Testing Only)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="version-select" data-i18n="labelVersion">Firmware Version</label>
+              <select id="version-select"></select>
+            </div>
+          </div>
+
+          <div class="firmware-meta" id="manifest-meta"></div>
+        </div>
+
+        <!-- Local File Source -->
+        <div id="source-local" hidden>
+          <div class="dropzone" id="local-dropzone">
+            <input type="file" id="local-file" accept=".bin,.uf2" multiple />
+            <div class="dropzone-title" id="local-file-title">Click to choose or drop firmware files here</div>
+            <div class="dropzone-hint" id="local-file-hint"></div>
+          </div>
+          <div class="firmware-meta" id="local-meta" hidden></div>
+        </div>
+
+        <!-- S3 Flash Mode -->
+        <div class="mode-group" id="s3-mode-group">
+          <div class="mode-label" data-i18n="s3ModeLabel">Flash Mode (ESP32-S3) — Choose Carefully</div>
+          <div class="mode-options">
+            <label class="mode-card">
+              <input type="radio" name="s3-mode" value="full" checked />
+              <div>
+                <div class="mode-title" data-i18n="modeFullTitle">Full Partition Flash (First Time)</div>
+                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites the entire layout: bootloader, partition table, ota_data (8 MiB), and app. Required for blank or non-BlueKey boards.</div>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="s3-mode" value="app_only" />
+              <div>
+                <div class="mode-title" data-i18n="modeAppTitle">App Firmware Only (Update &amp; Keep Data)</div>
+                <div class="mode-desc" data-i18n="modeAppDesc">Checks the installed partition table first, then writes ONLY the app partition. Keeps Vault records, settings, and BLE pairings.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="mode-compare-wrap">
+            <table class="mode-compare" id="mode-compare-table">
+              <thead>
+                <tr>
+                  <th data-i18n="cmpColItem">Difference</th>
+                  <th data-i18n="cmpColFull">Full Partition Flash</th>
+                  <th data-i18n="cmpColApp">App Firmware Only</th>
+                </tr>
+              </thead>
+              <tbody id="mode-compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Connect Device -->
+      <section class="card" aria-labelledby="step2-title">
+        <div class="card-head">
+          <span class="step-badge">2</span>
+          <div>
+            <h2 id="step2-title" data-i18n="step2Title">Connect Device (Download Mode)</h2>
+            <p class="card-desc" id="connect-guide"></p>
+          </div>
+        </div>
+
+        <!-- ESP32-S3 Connection Panel -->
+        <div id="connect-s3">
+          <div class="steps-inline">
+            <span class="step-chip" data-i18n="s3Step1">① Hold BOOT</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-i18n="s3Step2">② Press RESET</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-i18n="s3Step3">③ Release BOOT</span>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-connect-s3" data-i18n="btnConnectS3">Select Device (USB Serial)</button>
+            <button type="button" class="btn btn-ghost" id="btn-connect-all" data-i18n="btnConnectAll">Show All Serial Ports</button>
+            <button type="button" class="btn btn-ghost" id="btn-disconnect-s3" hidden data-i18n="btnDisconnect">Disconnect</button>
+          </div>
+
+          <div class="device-facts" id="s3-facts">
+            <div class="fact"><span class="fact-k" data-i18n="factStatus">Status</span><span class="fact-v" id="fact-status">Not connected</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factChip">Detected Chip</span><span class="fact-v" id="fact-chip">—</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factFlash">Detected Flash</span><span class="fact-v" id="fact-flash">—</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factBaud">Baud Rate</span><span class="fact-v" id="fact-baud">—</span></div>
+          </div>
+        </div>
+
+        <!-- RP2350 Connection Panel -->
+        <div id="connect-rp2350" hidden>
+          <div class="steps-inline">
+            <span class="step-chip" data-i18n="rpStep1">① Hold BOOTSEL</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-i18n="rpStep2">② Plug in USB</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-i18n="rpStep3">③ RP2350 drive mounts</span>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-pick-rp2350" data-i18n="btnPickRp">Select RP2350 Drive</button>
+            <button type="button" class="btn btn-ghost" id="btn-download-uf2" disabled data-i18n="btnDownloadUf2">Download UF2 File</button>
+          </div>
+
+          <div class="device-facts">
+            <div class="fact"><span class="fact-k" data-i18n="factRpDir">Selected Drive</span><span class="fact-v" id="fact-rp-dir">Not selected</span></div>
+            <div class="fact"><span class="fact-k">INFO_UF2.TXT</span><span class="fact-v" id="fact-rp-info">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Flash -->
+      <section class="card" aria-labelledby="step3-title">
+        <div class="card-head">
+          <span class="step-badge">3</span>
+          <div>
+            <h2 id="step3-title" data-i18n="step3Title">Flash Firmware</h2>
+            <p class="card-desc" data-i18n="step3Desc">Do not unplug the USB cable or close this tab while flashing.</p>
+          </div>
+        </div>
+
+        <div class="flash-summary" id="flash-summary"></div>
+
+        <div class="unsigned-inline-note" id="unsigned-inline-note" data-i18n="unsignedInline">
+          Reminder: Unsigned firmware is for testing only and provides NO security guarantee.
+        </div>
+
+        <label class="confirm-line">
+          <input type="checkbox" id="confirm-check" />
+          <span id="confirm-text"></span>
+        </label>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-flash" disabled data-i18n="btnFlash">Flash Now</button>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label">
+            <span id="progress-stage">Preparing…</span>
+            <span id="progress-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="status-box" id="status-box"></div>
+
+        <details class="log-details">
+          <summary data-i18n="techLog">Technical Log</summary>
+          <pre id="tech-log"></pre>
+        </details>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-note" data-i18n="footerNote">
+          Safety: This tool never burns eFuse / OTP permanent security bits and never forces a USB reset on ESP32-S3. Devices with Secure Boot or Flash Encryption enabled are automatically rejected.
+        </div>
+        <div class="footer-links">
+          <span><span data-i18n="poweredBy">Powered by</span> <a href="./assets/esptool-LICENSE" target="_blank" rel="noopener noreferrer">esptool-js</a></span>
+          <span>·</span>
+          <span data-i18n="localOnly">Runs 100% locally in your browser — nothing is uploaded</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Variant Disclaimer Modal (generic, driven by manifest.json) -->
+  <div class="modal-backdrop" id="disclaimer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-badge" aria-hidden="true">!</div>
+        <div>
+          <h3 id="disclaimer-title">Disclaimer</h3>
+          <div class="modal-sub" id="disclaimer-variant-name"></div>
+        </div>
+      </div>
+      <div class="modal-body" id="disclaimer-body"></div>
+      <label class="modal-check">
+        <input type="checkbox" id="disclaimer-agree" />
+        <span id="disclaimer-agree-text"></span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="disclaimer-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="disclaimer-confirm" disabled>Confirm &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
