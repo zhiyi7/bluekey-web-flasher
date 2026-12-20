@@ -53,7 +53,7 @@ This repository does **not** compile firmware — it only serves the web flasher
    - Signs community builds using `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` and `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` stored in `zhiyi7/bluekey` Actions Secrets.
    - Publishes all binaries + `release-manifest.json` to **`zhiyi7/bluekey` GitHub Releases**.
    - Sends a `repository_dispatch` (`bluekey-release`) event to `zhiyi7/bluekey-web-flasher` (when `FLASHER_DISPATCH_TOKEN` is set in `zhiyi7/bluekey`).
-2. **`zhiyi7/bluekey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml):
+2. **`zhiyi7/bluekey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml) (triggered only by `repository_dispatch` from `zhiyi7/bluekey` or manual `workflow_dispatch` — never by ordinary `push` to `main`):
    - Downloads the Release assets, verifies every SHA-256 against `release-manifest.json`, stages them into `dist/firmware/<tag>/`, and writes `dist/manifest.json`.
    - Runs `node --test tests/plan.test.mjs`.
    - Deploys to Cloudflare via `wrangler deploy` (when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set in this repository's Secrets).

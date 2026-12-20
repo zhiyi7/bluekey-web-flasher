@@ -9,13 +9,6 @@ on:
         description: "BlueKey release tag to sync (leave empty for latest)"
         required: false
         default: ""
-  push:
-    branches: [main]
-    paths:
-      - "dist/**"
-      - "tests/**"
-      - "wrangler.jsonc"
-      - ".github/workflows/sync-and-deploy.yml"
 
 permissions:
   contents: read
