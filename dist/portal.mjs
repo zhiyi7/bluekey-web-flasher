@@ -7,6 +7,7 @@ const COPY = {
     flash: 'Web Flasher',
     toggleLabel: 'EN',
     toggleTitle: 'Switch to English',
+    githubTitle: 'GitHub 仓库',
   },
   en: {
     title: 'BlueKey',
@@ -14,6 +15,7 @@ const COPY = {
     flash: 'Web Flasher',
     toggleLabel: '中文',
     toggleTitle: '切换到中文',
+    githubTitle: 'GitHub Repository',
   },
 };
 
@@ -41,10 +43,15 @@ function render() {
   });
   const toggle = document.getElementById('lang-toggle');
   const label = document.getElementById('lang-label');
+  const github = document.getElementById('github-link');
   if (label) label.textContent = dict.toggleLabel;
   if (toggle) {
     toggle.setAttribute('aria-label', dict.toggleTitle);
     toggle.title = dict.toggleTitle;
+  }
+  if (github) {
+    github.setAttribute('aria-label', dict.githubTitle);
+    github.title = dict.githubTitle;
   }
 }
 
