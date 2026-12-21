@@ -3,14 +3,26 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
 
-/assets/esptool.mjs
-  Content-Type: text/javascript; charset=utf-8
-  Cache-Control: public, max-age=86400
-
-/app.mjs
+/portal.mjs
   Content-Type: text/javascript; charset=utf-8
   Cache-Control: no-cache
 
-/plan.mjs
+/flash/assets/esptool.mjs
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/flash/app.mjs
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: no-cache
+
+/flash/plan.mjs
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: no-cache
+
+/manage/*.js
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: no-cache
+
+/manage/*.mjs
   Content-Type: text/javascript; charset=utf-8
   Cache-Control: no-cache

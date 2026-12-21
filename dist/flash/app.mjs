@@ -28,6 +28,7 @@ const I18N = {
   en: {
     pageTitle: 'BlueKey Web Flasher',
     brandSub: 'Zero-setup browser flasher · ESP32-S3 & RP2350-Zero',
+    manageLink: 'Manage Device',
     flasherRepoLink: 'Flasher Repo',
     githubLink: 'BlueKey Source',
     unsignedTitle: 'Unsigned Firmware — Testing Only · No Security Guarantee',
@@ -218,6 +219,7 @@ const I18N = {
   zh: {
     pageTitle: 'BlueKey Web Flasher — 在线刷机工具',
     brandSub: '免编译在线刷机 · 支持 ESP32-S3 与 RP2350-Zero',
+    manageLink: '进入管理',
     flasherRepoLink: '刷机工具仓库',
     githubLink: 'BlueKey 源码',
     unsignedTitle: '无签名固件 — 仅供测试使用 · 不提供任何安全保证',
@@ -402,7 +404,7 @@ const I18N = {
 
 const savedLang = (() => {
   try {
-    const saved = localStorage.getItem('bluekey-flasher-lang');
+    const saved = localStorage.getItem('bluekey.lang') || localStorage.getItem('bluekey-flasher-lang');
     if (saved === 'zh' || saved === 'en') return saved;
   } catch {}
   const prefs =
@@ -1109,7 +1111,7 @@ function refreshAll() {
 
 async function loadManifest() {
   try {
-    const resp = await fetch('./manifest.json', { cache: 'no-store' });
+    const resp = await fetch('/manifest.json', { cache: 'no-store' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const raw = await resp.json();
     const parsed = validateManifest(raw);
@@ -1234,8 +1236,9 @@ async function connectS3(showAll = false) {
 
 async function fetchManifestAsset(fileMeta) {
   setProgress(true, 0, t('stageDownload')(fileMeta.name ?? fileMeta.url));
-  const resp = await fetch(fileMeta.url, { cache: 'no-store' });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${fileMeta.url}`);
+  const assetUrl = new URL(fileMeta.url, location.origin + '/').toString();
+  const resp = await fetch(assetUrl, { cache: 'no-store' });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${assetUrl}`);
   const bytes = new Uint8Array(await resp.arrayBuffer());
   if (fileMeta.sha256) {
     const actual = await sha256Hex(bytes);
@@ -1473,7 +1476,7 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.lang === 'zh' ? 'zh' : 'en';
       try {
-        localStorage.setItem('bluekey-flasher-lang', state.lang);
+        localStorage.setItem('bluekey.lang', state.lang);
       } catch {}
       setStatus(t('waitingStatus'));
       refreshAll();

@@ -1,9 +1,11 @@
-# BlueKey Web Flasher
+# BlueKey Web Portal (Manager + Flasher)
 
-**Live site:** <https://bluekey-flasher.zhiyi-25c.workers.dev>  
-**Firmware source:** <https://github.com/zhiyi7/bluekey>
+**Live portal:** <https://bluekey-flasher.zhiyi-25c.workers.dev>  
+- **Web Manager (BLE):** <https://bluekey-flasher.zhiyi-25c.workers.dev/manage/>
+- **Web Flasher (USB):** <https://bluekey-flasher.zhiyi-25c.workers.dev/flash/>  
+**Firmware & manager source:** <https://github.com/zhiyi7/bluekey>
 
-A standalone, zero-setup browser firmware flasher for [BlueKey](https://github.com/zhiyi7/bluekey). No ESP-IDF, Pico SDK, or Python environment is required — pick your board, flash size, and build type, then flash directly from Chrome or Edge.
+A single Cloudflare Worker serving both the BlueKey **Web Manager** (`/manage/`) and **Web Flasher** (`/flash/`) behind a minimal portal homepage (`/`). No ESP-IDF, Pico SDK, or Python environment is required — pick your board, flash size, and build type, then flash directly from Chrome or Edge.
 
 [中文说明](#中文说明)
 
@@ -56,7 +58,7 @@ Firmware and the web UI deploy independently. The browser still uses the web fla
 2. **`zhiyi7/bluekey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml) (triggered only by `repository_dispatch` from `zhiyi7/bluekey` or manual `workflow_dispatch` — never by ordinary `push` to `main`):
    - Verifies every asset against `release-manifest.json`, stages binaries and the generated manifest under `.firmware-assets/`, and deploys them together via `wrangler deploy --config wrangler.firmware.jsonc`.
    - Leaves the current firmware deployment untouched when no upstream Release exists. Publish a new tag for new firmware bytes rather than replacing a published tag's files.
-3. A UI change on `main` runs [Deploy Web Flasher UI](.github/workflows/deploy-web.yml). The UI deploys only `bluekey-flasher`; it neither downloads nor uploads any firmware. `dist/.assetsignore` also excludes any locally staged manifest and firmware from manual UI deployments.
+3. A UI change on `main` (or a `repository_dispatch` event `bluekey-web-updated` sent automatically by `zhiyi7/bluekey` when `web/**` changes on `main`) runs [Deploy Web Portal (Flasher + Manager)](.github/workflows/deploy-web.yml). It fetches `web/` from `zhiyi7/bluekey`, stages runtime files into `dist/manage/` via `scripts/sync_manage.py` (ignored by Git), runs tests, and deploys only `bluekey-flasher`; it neither downloads nor uploads any firmware. `dist/.assetsignore` also excludes any locally staged manifest and firmware from manual UI deployments.
 
 Both workflows use the same existing Cloudflare deployment credentials; no object storage is needed. For a new Cloudflare account, deploy `bluekey-firmware` with a populated asset directory before enabling the UI service binding.
 
@@ -72,22 +74,25 @@ Secrets summary:
 ## Local Development
 
 ```sh
+python3 scripts/sync_manage.py ../bluekey/web dist/manage
 node --test tests/*.test.mjs
 python3 scripts/serve.py
 ```
 
-Open <http://127.0.0.1:8788/>. Local preview can use files in `dist/firmware/` and `dist/manifest.json`. These and CI's `.firmware-assets/` are ignored by Git.
+Open <http://127.0.0.1:8788/> (portal), <http://127.0.0.1:8788/flash/> (flasher), or <http://127.0.0.1:8788/manage/> (manager). Local preview can use files in `dist/firmware/` and `dist/manifest.json`. These, `dist/manage/`, and CI's `.firmware-assets/` are ignored by Git.
 
 ## Language Support
 
-Automatically detects your browser language (`zh*` → 中文, otherwise English) and provides a manual `EN / 中文` switcher in the header.
+Automatically detects your browser language (`zh*` → 中文, otherwise English) and shares the saved preference (`localStorage["bluekey.lang"]`) across `/`, `/flash/`, and `/manage/`.
 
 ---
 
 ## 中文说明
 
-**在线地址：**<https://bluekey-flasher.zhiyi-25c.workers.dev>  
-**固件源码：**<https://github.com/zhiyi7/bluekey>
+**在线入口：**<https://bluekey-flasher.zhiyi-25c.workers.dev>（`/` 入口页，含「进入管理」与「Web Flasher」两个按钮）  
+- **网页管理（蓝牙）：**<https://bluekey-flasher.zhiyi-25c.workers.dev/manage/>
+- **在线刷机（USB）：**<https://bluekey-flasher.zhiyi-25c.workers.dev/flash/>  
+**固件与管理页源码：**<https://github.com/zhiyi7/bluekey>
 
 独立的 [BlueKey](https://github.com/zhiyi7/bluekey) 浏览器在线刷机工具，免装 ESP-IDF、Pico SDK 或 Python 环境，打开 Chrome / Edge 即可刷写 **ESP32-S3（4/8 MiB）** 与 **RP2350-Zero（2/4 MiB）**。
 

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlueKey Web Flasher</title>
+  <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 2/4 MiB). Supports community-signed and unsigned test builds." />
+  <link rel="icon" href="./assets/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="../" style="text-decoration:none;color:inherit">
+        <img src="./assets/logo.png" alt="BlueKey" class="brand-logo" width="28" height="28" />
+        <span class="brand-title">BlueKey Flasher</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="pill" id="browser-pill">Checking…</span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <a class="nav-link" href="../manage/" data-i18n="manageLink">Manage Device</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/bluekey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/bluekey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">BlueKey Source</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="intro">
+        <h1 class="hero-title" data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
+      </section>
+
+      <div class="notice notice-info" id="manifest-notice" hidden></div>
+
+      <!-- Step 1: Select Firmware -->
+      <section class="card" aria-labelledby="step1-title">
+        <div class="card-head">
+          <div class="step-heading">
+            <span class="step-badge">1</span>
+            <h2 id="step1-title" data-i18n="step1Title">Select Firmware</h2>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Firmware source">
+            <button type="button" class="seg-btn is-active" data-source="manifest" role="tab" aria-selected="true" data-i18n="srcOnline">Online</button>
+            <button type="button" class="seg-btn" data-source="local" role="tab" aria-selected="false" data-i18n="srcLocal">Local File</button>
+          </div>
+        </div>
+
+        <!-- Board / MCU cards -->
+        <div class="choice-group">
+          <div class="mode-label" data-i18n="labelBoard">Board / MCU</div>
+          <div class="mode-options" id="board-options">
+            <label class="mode-card">
+              <input type="radio" name="board" value="esp32-s3" checked />
+              <div>
+                <div class="mode-title" data-i18n="boardS3Title">ESP32-S3 SuperMini</div>
+                <div class="mode-desc" data-i18n="boardS3Desc">Dual-stack USB + BLE · 4 / 8 MiB · Web Serial</div>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="board" value="rp2350-zero" />
+              <div>
+                <div class="mode-title" data-i18n="boardRpTitle">RP2350-Zero</div>
+                <div class="mode-desc" data-i18n="boardRpDesc">USB only · 2 / 4 MiB · UF2 drive</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Flash Size cards -->
+        <div class="choice-group">
+          <div class="mode-label" data-i18n="labelFlash">Flash Size</div>
+          <div class="mode-options mode-options-compact" id="flash-options"></div>
+        </div>
+
+        <!-- Online Manifest Source -->
+        <div id="source-manifest">
+          <!-- USB Identity Variant cards -->
+          <div class="choice-group">
+            <div class="mode-label" data-i18n="labelVariant">USB Identity Variant</div>
+            <div class="mode-options" id="variant-options"></div>
+            <div class="variant-ack" id="variant-ack" hidden></div>
+          </div>
+
+          <!-- Build Type cards (with top-right ? and yellow ! info icons) -->
+          <div class="choice-group">
+            <div class="mode-label" data-i18n="labelSigning">Build Type</div>
+            <div class="mode-options" id="signing-options">
+              <label class="mode-card mode-card-has-info" id="card-signed">
+                <input type="radio" name="signing" value="signed" checked />
+                <div class="mode-card-body">
+                  <div class="mode-title" data-i18n="optSignedTitle">BlueKey Signed</div>
+                  <div class="mode-desc" data-i18n="optSignedDesc">Community key · verifiable origin &amp; integrity</div>
+                  <div class="card-build-meta" id="meta-signed" hidden></div>
+                </div>
+                <button type="button" class="info-icon info-icon-help" id="btn-info-signed" aria-label="About BlueKey Signed build" title="Security &amp; key custody details">?</button>
+              </label>
+              <label class="mode-card mode-card-has-info" id="card-unsigned">
+                <input type="radio" name="signing" value="unsigned" />
+                <div class="mode-card-body">
+                  <div class="mode-title" data-i18n="optUnsignedTitle">Unsigned</div>
+                  <div class="mode-desc" data-i18n="optUnsignedDesc">Testing only · no security guarantee</div>
+                  <div class="card-build-meta" id="meta-unsigned" hidden></div>
+                </div>
+                <button type="button" class="info-icon info-icon-warn" id="btn-info-unsigned" aria-label="Unsigned firmware warning" title="Unsigned firmware warning">!</button>
+              </label>
+            </div>
+          </div>
+
+          <div class="firmware-meta" id="manifest-meta" hidden></div>
+        </div>
+
+        <!-- Local File Source -->
+        <div id="source-local" hidden>
+          <div class="dropzone" id="local-dropzone">
+            <input type="file" id="local-file" accept=".bin,.uf2" multiple />
+            <div class="dropzone-title" id="local-file-title">Click to choose or drop firmware files here</div>
+            <div class="dropzone-hint" id="local-file-hint"></div>
+          </div>
+          <div class="firmware-meta" id="local-meta" hidden></div>
+        </div>
+
+        <!-- S3 Flash Mode -->
+        <div class="mode-group" id="s3-mode-group">
+          <div class="mode-label" data-i18n="s3ModeLabel">Flash Mode (ESP32-S3)</div>
+          <div class="mode-options">
+            <label class="mode-card">
+              <input type="radio" name="s3-mode" value="full" checked />
+              <div>
+                <div class="mode-title" data-i18n="modeFullTitle">Full Partition Flash (First Time)</div>
+                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, and app. Required for blank or non-BlueKey boards.</div>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="s3-mode" value="app_only" />
+              <div>
+                <div class="mode-title" data-i18n="modeAppTitle">App Firmware Only (Update &amp; Keep Data)</div>
+                <div class="mode-desc" data-i18n="modeAppDesc">Checks the installed partition table first, then writes ONLY the app partition. Keeps Vault records, settings, and BLE pairings.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="mode-compare-wrap">
+            <table class="mode-compare" id="mode-compare-table">
+              <thead>
+                <tr>
+                  <th data-i18n="cmpColItem">Difference</th>
+                  <th data-i18n="cmpColFull">Full Partition Flash</th>
+                  <th data-i18n="cmpColApp">App Firmware Only</th>
+                </tr>
+              </thead>
+              <tbody id="mode-compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Connect Device -->
+      <section class="card" aria-labelledby="step2-title">
+        <div class="card-head">
+          <div class="step-heading">
+            <span class="step-badge">2</span>
+            <h2 id="step2-title" data-i18n="step2Title">Connect Device</h2>
+          </div>
+        </div>
+
+        <!-- ESP32-S3 Connection Panel -->
+        <div id="connect-s3">
+          <ol class="steps-inline">
+            <li class="step-item"><span class="step-num">1</span><span data-i18n="s3Step1">Hold BOOT</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-i18n="s3Step2">Press RESET</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-i18n="s3Step3">Release BOOT</span></li>
+          </ol>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-connect-s3" data-i18n="btnConnectS3">Select Device (USB Serial)</button>
+            <button type="button" class="btn btn-ghost" id="btn-connect-all" data-i18n="btnConnectAll">Show All Serial Ports</button>
+            <button type="button" class="btn btn-ghost" id="btn-disconnect-s3" hidden data-i18n="btnDisconnect">Disconnect</button>
+          </div>
+
+          <div class="device-facts" id="s3-facts">
+            <div class="fact"><span class="fact-k" data-i18n="factStatus">Status</span><span class="fact-v" id="fact-status">Not connected</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factChip">Detected Chip</span><span class="fact-v" id="fact-chip">—</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factFlash">Detected Flash</span><span class="fact-v" id="fact-flash">—</span></div>
+            <div class="fact"><span class="fact-k" data-i18n="factBaud">Baud Rate</span><span class="fact-v" id="fact-baud">—</span></div>
+          </div>
+        </div>
+
+        <!-- RP2350 Connection Panel -->
+        <div id="connect-rp2350" hidden>
+          <ol class="steps-inline">
+            <li class="step-item"><span class="step-num">1</span><span data-i18n="rpStep1">Hold BOOTSEL</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-i18n="rpStep2">Plug in USB</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-i18n="rpStep3">RP2350 drive mounts</span></li>
+          </ol>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="btn-pick-rp2350" data-i18n="btnPickRp">Select RP2350 Drive</button>
+            <button type="button" class="btn btn-ghost" id="btn-download-uf2" disabled data-i18n="btnDownloadUf2">Download UF2 File</button>
+          </div>
+
+          <div class="device-facts">
+            <div class="fact"><span class="fact-k" data-i18n="factRpDir">Selected Drive</span><span class="fact-v" id="fact-rp-dir">Not selected</span></div>
+            <div class="fact"><span class="fact-k">INFO_UF2.TXT</span><span class="fact-v" id="fact-rp-info">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Flash -->
+      <section class="card" aria-labelledby="step3-title">
+        <div class="card-head">
+          <div class="step-heading">
+            <span class="step-badge">3</span>
+            <h2 id="step3-title" data-i18n="step3Title">Flash Firmware</h2>
+          </div>
+        </div>
+
+        <div class="flash-summary" id="flash-summary"></div>
+
+        <div class="unsigned-inline-note" id="unsigned-inline-note" data-i18n="unsignedInline">
+          Reminder: Unsigned firmware is for testing only and provides NO security guarantee.
+        </div>
+
+        <label class="confirm-line">
+          <input type="checkbox" id="confirm-check" />
+          <span id="confirm-text"></span>
+        </label>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-flash" disabled data-i18n="btnFlash">Flash Now</button>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label">
+            <span id="progress-stage">Preparing…</span>
+            <span id="progress-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="status-box" id="status-box"></div>
+
+        <details class="log-details">
+          <summary data-i18n="techLog">Technical Log</summary>
+          <pre id="tech-log"></pre>
+        </details>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-note" data-i18n="footerNote">
+          Safety: This tool never burns eFuse / OTP permanent security bits and never forces a USB reset on ESP32-S3. Devices with Secure Boot or Flash Encryption enabled are automatically rejected.
+        </div>
+        <div class="footer-links">
+          <span><span data-i18n="poweredBy">Powered by</span> <a href="./assets/esptool-LICENSE" target="_blank" rel="noopener noreferrer">esptool-js</a></span>
+          <span>·</span>
+          <span data-i18n="localOnly">Runs 100% locally in your browser — nothing is uploaded</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Variant Disclaimer Modal (generic, driven by manifest.json) -->
+  <div class="modal-backdrop" id="disclaimer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-badge" aria-hidden="true">!</div>
+        <div>
+          <h3 id="disclaimer-title">Disclaimer</h3>
+          <div class="modal-sub" id="disclaimer-variant-name"></div>
+        </div>
+      </div>
+      <div class="modal-body" id="disclaimer-body"></div>
+      <label class="modal-check">
+        <input type="checkbox" id="disclaimer-agree" />
+        <span id="disclaimer-agree-text"></span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="disclaimer-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="disclaimer-confirm" disabled>Confirm &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build Type Info Modal (Signed "?" and Unsigned yellow "!") -->
+  <div class="modal-backdrop" id="info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <div class="modal-badge" id="info-modal-badge" aria-hidden="true">?</div>
+        <div>
+          <h3 id="info-modal-title"></h3>
+          <div class="modal-sub" id="info-modal-sub"></div>
+        </div>
+      </div>
+      <div id="info-modal-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="info-modal-close" data-i18n="btnClose">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

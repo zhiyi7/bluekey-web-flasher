@@ -11,7 +11,7 @@ import {
   s3FlashLayout,
   supportedROM,
   validateManifest,
-} from '../dist/plan.mjs';
+} from '../dist/flash/plan.mjs';
 
 test('supports only 4/8 MiB S3 and 2/4 MiB RP2350', () => {
   assert.deepEqual(SUPPORTED_BOARDS['esp32-s3'].flashMiB, [4, 8]);

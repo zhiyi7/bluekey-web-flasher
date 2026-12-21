@@ -1,6 +1,7 @@
 .DS_Store
 dist/firmware/
 dist/manifest.json
+dist/manage/
 .firmware-assets/
 .wrangler/
 node_modules/

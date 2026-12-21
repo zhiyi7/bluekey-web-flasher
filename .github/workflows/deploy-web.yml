@@ -1,4 +1,4 @@
-name: Deploy Web Flasher UI
+name: Deploy Web Portal (Flasher + Manager)
 
 on:
   push:
@@ -6,9 +6,12 @@ on:
     paths:
       - 'dist/**'
       - 'src/router.mjs'
+      - 'scripts/**'
       - 'tests/**'
       - 'wrangler.jsonc'
       - '.github/workflows/deploy-web.yml'
+  repository_dispatch:
+    types: [bluekey-web-updated]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +24,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --test tests/*.test.mjs && node --check dist/app.mjs && node --check dist/plan.mjs
-      - name: Deploy UI only
+
+      - name: Fetch BlueKey Web Manager
+        uses: actions/checkout@v4
+        with:
+          repository: zhiyi7/bluekey
+          ref: main
+          path: _bluekey
+          sparse-checkout: web
+          sparse-checkout-cone-mode: true
+
+      - name: Stage Web Manager runtime assets
+        run: python3 scripts/sync_manage.py _bluekey/web dist/manage
+
+      - name: Verify portal, flasher, and router
+        run: |
+          node --test tests/*.test.mjs
+          node --check dist/portal.mjs
+          node --check dist/flash/app.mjs
+          node --check dist/flash/plan.mjs
+          node --check dist/manage/app.js
+          node --check dist/manage/i18n.js
+
+      - name: Deploy UI Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
