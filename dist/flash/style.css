@@ -159,9 +159,9 @@ code {
 /* Spacious centered layout — no nested boxes */
 .container {
   width: 100%;
-  max-width: 780px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 20px 64px;
+  padding: 20px 28px 64px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -291,6 +291,36 @@ code {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.mode-options-build {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.mode-info-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-info-row {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+}
+
+.mode-info-row h4 {
+  margin: 0 0 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.mode-info-row p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.5;
 }
 
 .mode-options-compact {
@@ -465,6 +495,150 @@ code {
 .firmware-meta.is-error {
   background: var(--err-bg);
   color: var(--err-ink);
+}
+
+.firmware-meta.is-ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.firmware-meta.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.verify-box {
+  margin-top: 12px;
+  display: block;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  line-height: 1.5;
+}
+
+.verify-title {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.verify-digest {
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  opacity: 0.9;
+  word-break: break-all;
+}
+
+.fact-baud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.icon-edit-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-subtle);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.icon-edit-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--accent-ink);
+}
+
+.icon-edit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.baud-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: #ffffff;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.baud-select-inline {
+  margin-top: 6px;
+  width: 100%;
+}
+
+.baud-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.protected-note {
+  margin-top: 14px;
+  margin-bottom: 0;
+  background: var(--surface);
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.protected-note strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.security-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.sec-chip.is-on {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.sec-chip.is-opt {
+  background: rgba(27, 28, 29, 0.06);
+  color: var(--text-subtle);
+}
+
+.protected-note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.protected-note li {
+  margin-bottom: 3px;
+}
+
+.fact-v.is-protected {
+  color: var(--text);
 }
 
 /* Dropzone — clean flat tonal area */
@@ -681,11 +855,12 @@ code {
   background: var(--surface);
   font-size: 13.5px;
   color: var(--text-muted);
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .unsigned-inline-note {
-  margin-bottom: 12px;
+  margin-top: 12px;
+  margin-bottom: 0;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: var(--warn-bg);
@@ -700,7 +875,7 @@ code {
   gap: 10px;
   font-size: 13.5px;
   color: var(--text);
-  margin-bottom: 18px;
+  margin: 18px 0 20px;
   cursor: pointer;
 }
 
@@ -960,6 +1135,6 @@ code {
 @media (max-width: 720px) {
   .topbar { padding: 14px 16px; }
   .container { padding: 12px 16px 48px; }
-  .mode-options, .signed-grid { grid-template-columns: 1fr; }
+  .mode-options, .mode-options-build, .signed-grid { grid-template-columns: 1fr; }
   .card-head { flex-wrap: wrap; }
 }
