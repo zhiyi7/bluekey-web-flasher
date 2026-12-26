@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "steadkey-flasher",
+  "name": "steadkey",
   "main": "./src/router.mjs",
   "compatibility_date": "2026-12-01",
   "assets": {
