@@ -563,7 +563,7 @@ const I18N = {
 
 const savedLang = (() => {
   try {
-    const saved = localStorage.getItem('steadkey.lang') || localStorage.getItem('bluekey-flasher-lang');
+    const saved = localStorage.getItem('steadkey.lang');
     if (saved === 'zh' || saved === 'en') return saved;
   } catch {}
   const prefs =

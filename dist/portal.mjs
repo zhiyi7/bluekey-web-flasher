@@ -21,7 +21,7 @@ const COPY = {
 
 function detectLocale() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bluekey-flasher-lang');
+    const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'zh' || saved === 'en') return saved;
   } catch {}
   const prefs =

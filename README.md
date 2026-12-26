@@ -1,11 +1,12 @@
 # SteadKey Web Portal (Manager + Flasher)
 
-**Live portal:** <https://bluekey-flasher.zhiyi-25c.workers.dev>  
-- **Web Manager (BLE):** <https://bluekey-flasher.zhiyi-25c.workers.dev/manage/>
-- **Web Flasher (USB):** <https://bluekey-flasher.zhiyi-25c.workers.dev/flash/>  
+**Live portal:** <https://steadkey-flasher.zhiyi-25c.workers.dev>
+- **Web Manager (BLE / USB):** <https://steadkey-flasher.zhiyi-25c.workers.dev/manage/>
+- **Web Flasher (USB):** <https://steadkey-flasher.zhiyi-25c.workers.dev/flash/>
+
 **Firmware & manager source:** <https://github.com/zhiyi7/steadkey>
 
-A single Cloudflare Worker serving both the SteadKey **Web Manager** (`/manage/`) and **Web Flasher** (`/flash/`) behind a minimal portal homepage (`/`). No ESP-IDF, Pico SDK, or Python environment is required — pick your board, flash size, and build type, then flash directly from Chrome or Edge.
+A public Cloudflare Worker serves both the SteadKey **Web Manager** (`/manage/`) and **Web Flasher** (`/flash/`) behind a minimal portal homepage (`/`). No ESP-IDF, Pico SDK, or Python environment is required — pick your board, flash size, and build type, then flash directly from Chrome or Edge.
 
 [中文说明](#中文说明)
 
@@ -48,7 +49,7 @@ Provided strictly for testing and evaluation on development boards **without har
 
 ## Automation Architecture (Release → Sync → Deploy)
 
-Firmware and the web UI deploy independently. The browser still uses the web flasher's origin: `bluekey-flasher` routes `/manifest.json` and `/firmware/*` to the private `bluekey-firmware` Worker via a Cloudflare service binding. All other files come from the web Worker.
+Firmware and the web UI deploy independently. The browser still uses the web flasher's origin: `steadkey-flasher` routes `/manifest.json` and `/firmware/*` to the private `steadkey-firmware` Worker via a Cloudflare service binding. All other files come from the web Worker.
 
 1. Push a version tag (e.g. `v0.1.4`) to **`zhiyi7/steadkey`**.
    - Its `release.yml` workflow builds all 8 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 2/4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
@@ -58,9 +59,9 @@ Firmware and the web UI deploy independently. The browser still uses the web fla
 2. **`zhiyi7/steadkey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml) (triggered only by `repository_dispatch` from `zhiyi7/steadkey` or manual `workflow_dispatch` — never by ordinary `push` to `main`):
    - Verifies every asset against `release-manifest.json`, stages binaries and the generated manifest under `.firmware-assets/`, and deploys them together via `wrangler deploy --config wrangler.firmware.jsonc`.
    - Leaves the current firmware deployment untouched when no upstream Release exists. Publish a new tag for new firmware bytes rather than replacing a published tag's files.
-3. A UI change on `main` (or a `repository_dispatch` event `steadkey-web-updated` sent automatically by `zhiyi7/steadkey` when `web/**` changes on `main`) runs [Deploy Web Portal (Flasher + Manager)](.github/workflows/deploy-web.yml). It fetches `web/` from `zhiyi7/steadkey`, stages runtime files into `dist/manage/` via `scripts/sync_manage.py` (ignored by Git), runs tests, and deploys only `bluekey-flasher`; it neither downloads nor uploads any firmware. `dist/.assetsignore` also excludes any locally staged manifest and firmware from manual UI deployments.
+3. A UI change on `main` (or a `repository_dispatch` event `steadkey-web-updated` sent automatically by `zhiyi7/steadkey` when `web/**` changes on `main`) runs [Deploy Web Portal (Flasher + Manager)](.github/workflows/deploy-web.yml). It fetches `web/` from `zhiyi7/steadkey`, stages runtime files into `dist/manage/` via `scripts/sync_manage.py` (ignored by Git), runs tests, and deploys only `steadkey-flasher`; it neither downloads nor uploads any firmware. `dist/.assetsignore` also excludes any locally staged manifest and firmware from manual UI deployments.
 
-Both workflows use the same existing Cloudflare deployment credentials; no object storage is needed. For a new Cloudflare account, deploy `bluekey-firmware` with a populated asset directory before enabling the UI service binding.
+Both workflows use the same existing Cloudflare deployment credentials; no object storage is needed. For a new Cloudflare account, deploy `steadkey-firmware` with a populated asset directory before enabling the UI service binding.
 
 Secrets summary:
 - In **`zhiyi7/steadkey`**:
@@ -89,9 +90,10 @@ Automatically detects your browser language (`zh*` → 中文, otherwise English
 
 ## 中文说明
 
-**在线入口：**<https://bluekey-flasher.zhiyi-25c.workers.dev>（`/` 入口页，含「进入管理」与「Web Flasher」两个按钮）  
-- **网页管理（蓝牙）：**<https://bluekey-flasher.zhiyi-25c.workers.dev/manage/>
-- **在线刷机（USB）：**<https://bluekey-flasher.zhiyi-25c.workers.dev/flash/>  
+**在线入口：**<https://steadkey-flasher.zhiyi-25c.workers.dev>（`/` 入口页，含「进入管理」与「Web Flasher」两个按钮）
+- **网页管理（蓝牙 / USB）：**<https://steadkey-flasher.zhiyi-25c.workers.dev/manage/>
+- **在线刷机（USB）：**<https://steadkey-flasher.zhiyi-25c.workers.dev/flash/>
+
 **固件与管理页源码：**<https://github.com/zhiyi7/steadkey>
 
 独立的 [SteadKey](https://github.com/zhiyi7/steadkey) 浏览器在线刷机工具，免装 ESP-IDF、Pico SDK 或 Python 环境，打开 Chrome / Edge 即可刷写 **ESP32-S3（4/8 MiB）** 与 **RP2350-Zero（2/4 MiB）**。
