@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy runtime BlueKey web manager assets into dist/manage/."""
+"""Copy runtime SteadKey web manager assets into dist/manage/."""
 
 from pathlib import Path
 import shutil
@@ -32,7 +32,7 @@ def sync_manage(src_dir: Path, dst_dir: Path) -> list[str]:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / "bluekey" / "web"
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / "steadkey" / "web"
     dst = Path(sys.argv[2]) if len(sys.argv) > 2 else root / "dist" / "manage"
     files = sync_manage(src, dst)
     print(f"Synced {len(files)} runtime files to {dst}")

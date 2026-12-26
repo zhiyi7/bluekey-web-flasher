@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BlueKey Web Flasher</title>
-  <meta name="description" content="Zero-setup browser firmware flasher for BlueKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 2/4 MiB). Supports community-signed and unsigned test builds." />
+  <title>SteadKey Web Flasher</title>
+  <meta name="description" content="Zero-setup browser firmware flasher for SteadKey (ESP32-S3 4/8 MiB &amp; RP2350-Zero 2/4 MiB). Supports community-signed and unsigned test builds." />
   <link rel="icon" href="./assets/logo.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,8 +15,8 @@
   <div class="page">
     <header class="topbar">
       <a class="brand" href="../" style="text-decoration:none;color:inherit">
-        <img src="./assets/logo.png" alt="BlueKey" class="brand-logo" width="28" height="28" />
-        <span class="brand-title">BlueKey Flasher</span>
+        <img src="./assets/logo.png" alt="SteadKey" class="brand-logo" width="28" height="28" />
+        <span class="brand-title">SteadKey Flasher</span>
       </a>
       <div class="topbar-meta">
         <span class="pill" id="browser-pill">Checking…</span>
@@ -25,14 +25,14 @@
           <button type="button" class="lang-btn" data-lang="zh">中文</button>
         </div>
         <a class="nav-link" href="../manage/" data-i18n="manageLink">Manage Device</a>
-        <a class="nav-link" href="https://github.com/zhiyi7/bluekey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
-        <a class="nav-link" href="https://github.com/zhiyi7/bluekey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">BlueKey Source</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/steadkey-web-flasher" target="_blank" rel="noopener noreferrer" data-i18n="flasherRepoLink">Flasher Repo</a>
+        <a class="nav-link" href="https://github.com/zhiyi7/steadkey" target="_blank" rel="noopener noreferrer" data-i18n="githubLink">SteadKey Source</a>
       </div>
     </header>
 
     <main class="container">
       <section class="intro">
-        <h1 class="hero-title" data-i18n="heroTitle">Flash BlueKey in 3 Steps</h1>
+        <h1 class="hero-title" data-i18n="heroTitle">Flash SteadKey in 3 Steps</h1>
       </section>
 
       <div class="notice notice-info" id="manifest-notice" hidden></div>
@@ -80,11 +80,11 @@
             <label class="mode-card mode-card-has-info" id="card-signed">
               <input type="radio" name="signing" value="signed" checked />
               <div class="mode-card-body">
-                <div class="mode-title" data-i18n="optSignedTitle">BlueKey Signed</div>
+                <div class="mode-title" data-i18n="optSignedTitle">SteadKey Signed</div>
                 <div class="mode-desc" data-i18n="optSignedDesc">Community key · verifiable origin &amp; integrity</div>
                 <div class="card-build-meta" id="meta-signed" hidden></div>
               </div>
-              <button type="button" class="info-icon info-icon-help" id="btn-info-signed" aria-label="About BlueKey Signed build" title="Security &amp; key custody details">?</button>
+              <button type="button" class="info-icon info-icon-help" id="btn-info-signed" aria-label="About SteadKey Signed build" title="Security &amp; key custody details">?</button>
             </label>
             <label class="mode-card mode-card-has-info" id="card-unsigned">
               <input type="radio" name="signing" value="unsigned" />
@@ -142,7 +142,7 @@
               <input type="radio" name="s3-mode" value="full" />
               <div class="mode-card-body">
                 <div class="mode-title" data-i18n="modeFullTitle">Full Partition Flash (First Time)</div>
-                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, and app. Required for blank or non-BlueKey boards.</div>
+                <div class="mode-desc" data-i18n="modeFullDesc">Creates/overwrites bootloader, partition table, and app. Required for blank or non-SteadKey boards.</div>
               </div>
               <button type="button" class="info-icon info-icon-help" id="btn-info-mode-full" aria-label="About Full Partition Flash" title="Mode details &amp; when to use">?</button>
             </label>

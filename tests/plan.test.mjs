@@ -35,7 +35,7 @@ test('supports only 4/8 MiB S3 and 2/4 MiB RP2350', () => {
   assert.equal(s3FlashLayout(8).vault, 0x19c000);
 });
 
-test('inspectEspAppImage accepts unsigned BlueKey S3 4 MiB image', () => {
+test('inspectEspAppImage accepts unsigned SteadKey S3 4 MiB image', () => {
   const img = new Uint8Array(8192);
   const view = new DataView(img.buffer);
   img[0] = 0xe9;
@@ -45,7 +45,7 @@ test('inspectEspAppImage accepts unsigned BlueKey S3 4 MiB image', () => {
   view.setUint32(28, 340, true);
   view.setUint32(32, 0xabcd5432, true);
   img.set(new TextEncoder().encode('1.0.0'), 48);
-  img.set(new TextEncoder().encode('BKIM'), 288);
+  img.set(new TextEncoder().encode('SKIM'), 288);
   img[292] = 1; // version
   img[293] = 1; // role
   img[294] = 6; // layoutId for 4 MiB
@@ -54,12 +54,12 @@ test('inspectEspAppImage accepts unsigned BlueKey S3 4 MiB image', () => {
 
   const res = inspectEspAppImage(img, 9);
   assert.equal(res.ok, true);
-  assert.equal(res.details.isBlueKeyApp, true);
+  assert.equal(res.details.isSteadKeyApp, true);
   assert.equal(res.details.minFlashMiB, 4);
   assert.equal(res.details.hasSignatureSector, false);
 });
 
-test('inspectEspAppImage rejects 2 MiB BlueKey header', () => {
+test('inspectEspAppImage rejects 2 MiB SteadKey header', () => {
   const img = new Uint8Array(8192);
   const view = new DataView(img.buffer);
   img[0] = 0xe9;
@@ -68,7 +68,7 @@ test('inspectEspAppImage rejects 2 MiB BlueKey header', () => {
   img[23] = 1;
   view.setUint32(28, 340, true);
   view.setUint32(32, 0xabcd5432, true);
-  img.set(new TextEncoder().encode('BKIM'), 288);
+  img.set(new TextEncoder().encode('SKIM'), 288);
   img[292] = 1;
   img[293] = 1;
   img[294] = 4;
@@ -106,7 +106,7 @@ test('inspectUf2 validates RP2350-E10 block, family, contiguity and capacity', (
   view.setUint32(b1 + 508, 0x0ab16f30, true);
 
   assert.equal(inspectUf2(buf).ok, true);
-  buf.set(new TextEncoder().encode('bluekey-rp2350-zero-2m'), b1 + 64);
+  buf.set(new TextEncoder().encode('steadkey-rp2350-zero-2m'), b1 + 64);
   const ok2 = inspectUf2(buf, 2);
   assert.equal(ok2.ok, true);
   assert.equal(ok2.detectedFlashMiB, 2);
@@ -137,7 +137,7 @@ test('classifyLocalS3Files distinguishes full vs app_only by binary content only
   const files4 = [
     { name: 'bootloader.bin', data: realBoot },
     { name: 'partition-table.bin', data: realTable },
-    { name: 'bluekey.bin', data: realApp },
+    { name: 'steadkey.bin', data: realApp },
   ];
   const full4 = classifyLocalS3Files(files4, 4, 'full');
   assert.deepEqual(full4.missing, []);
@@ -147,7 +147,7 @@ test('classifyLocalS3Files distinguishes full vs app_only by binary content only
   assert.deepEqual(full8.missing, []);
   assert.deepEqual(full8.segments.map(s => s.address), [0, 0xf000, 0x10000]);
 
-  const appOnly = classifyLocalS3Files([{ name: 'bluekey.bin', data: realApp }], 4, 'app_only');
+  const appOnly = classifyLocalS3Files([{ name: 'steadkey.bin', data: realApp }], 4, 'app_only');
   assert.deepEqual(appOnly.missing, []);
   assert.deepEqual(appOnly.ignored, []);
   assert.deepEqual(appOnly.segments.map(s => s.address), [0x10000]);
@@ -192,37 +192,37 @@ test('classifyLocalS3Files distinguishes full vs app_only by binary content only
     [
       { name: 'bootloader.bin', data: new Uint8Array(100) },
       { name: 'partition-table.bin', data: new Uint8Array(100) },
-      { name: 'bluekey.bin', data: new Uint8Array(100) },
+      { name: 'steadkey.bin', data: new Uint8Array(100) },
     ],
     4,
     'full',
   );
   assert.deepEqual(spoofed.segments, []);
   assert.equal(spoofed.missing.length, 3);
-  assert.deepEqual(spoofed.unmatched, ['bootloader.bin', 'partition-table.bin', 'bluekey.bin']);
+  assert.deepEqual(spoofed.unmatched, ['bootloader.bin', 'partition-table.bin', 'steadkey.bin']);
 });
 
 test('manifest validation and lookup work cleanly', () => {
   const m = validateManifest({
     schema_version: 1,
     identities: [
-      { id: 'bluekey', label: 'BlueKey' },
+      { id: 'steadkey', label: 'SteadKey' },
       { id: 'compat', label: 'Compat', requires_disclaimer: true },
     ],
     releases: [
       {
         version: 'v0.1.0',
         builds: [
-          { board: 'esp32-s3', flash_mib: 4, identity: 'bluekey', signed: false, files: [{ role: 'app', address: 0x10000 }] },
+          { board: 'esp32-s3', flash_mib: 4, identity: 'steadkey', signed: false, files: [{ role: 'app', address: 0x10000 }] },
         ],
       },
     ],
   });
   assert.equal(m.valid, true);
   assert.equal(m.identities[1].requires_disclaimer, true);
-  assert.ok(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 4, identity: 'bluekey', version: 'v0.1.0', signed: false }));
-  assert.equal(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 4, identity: 'bluekey', version: 'v0.1.0', signed: true }), null);
-  assert.equal(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 8, identity: 'bluekey', version: 'v0.1.0' }), null);
+  assert.ok(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 4, identity: 'steadkey', version: 'v0.1.0', signed: false }));
+  assert.equal(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 4, identity: 'steadkey', version: 'v0.1.0', signed: true }), null);
+  assert.equal(findManifestBuild(m, { board: 'esp32-s3', flashMiB: 8, identity: 'steadkey', version: 'v0.1.0' }), null);
 });
 
 test('ROM safety and flash helpers behave as expected', () => {
@@ -239,7 +239,7 @@ test('ROM safety and flash helpers behave as expected', () => {
   assert.equal(sdmOnly.protectedDevice, true);
   assert.equal(sdmOnly.canReadFlash, false);
 
-  // Full BlueKey S3 protection: hmac-root + secure-boot + disable-jtag + secure-download
+  // Full SteadKey S3 protection: hmac-root + secure-boot + disable-jtag + secure-download
   const fullProtected = classifyRomSecurity({
     flags: SECURITY_FLAGS.SECURE_BOOT_EN | SECURITY_FLAGS.SECURE_DOWNLOAD_ENABLE | SECURITY_FLAGS.HARD_DIS_JTAG,
     flashCryptCnt: 0,
@@ -284,10 +284,10 @@ test('verifySbv2Image checks real signed images and rejects tampered bytes', asy
   const { existsSync, readFileSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
   const base = fileURLToPath(new URL('../dist/firmware/v0.1.3/esp32-s3-4m-signed/', import.meta.url));
-  if (!existsSync(base + 'bluekey.signed.bin')) return;
+  if (!existsSync(base + 'steadkey.signed.bin')) return;
 
   const boot = new Uint8Array(readFileSync(base + 'bootloader.signed.bin'));
-  const app = new Uint8Array(readFileSync(base + 'bluekey.signed.bin'));
+  const app = new Uint8Array(readFileSync(base + 'steadkey.signed.bin'));
 
   assert.equal(hasSbv2SignatureSector(app), true);
   const bootRes = await verifySbv2Image(boot, { expectedPubKeyDigest: COMMUNITY_S3_PUBKEY_DIGEST });

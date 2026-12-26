@@ -11,7 +11,7 @@ on:
       - 'wrangler.jsonc'
       - '.github/workflows/deploy-web.yml'
   repository_dispatch:
-    types: [bluekey-web-updated]
+    types: [steadkey-web-updated]
   workflow_dispatch:
 
 permissions:
@@ -25,17 +25,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch BlueKey Web Manager
+      - name: Fetch SteadKey Web Manager
         uses: actions/checkout@v4
         with:
-          repository: zhiyi7/bluekey
+          repository: zhiyi7/steadkey
           ref: main
-          path: _bluekey
+          path: _steadkey
           sparse-checkout: web
           sparse-checkout-cone-mode: true
 
       - name: Stage Web Manager runtime assets
-        run: python3 scripts/sync_manage.py _bluekey/web dist/manage
+        run: python3 scripts/sync_manage.py _steadkey/web dist/manage
 
       - name: Verify portal, flasher, and router
         run: |

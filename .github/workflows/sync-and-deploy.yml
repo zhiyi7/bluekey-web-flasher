@@ -2,11 +2,11 @@ name: Sync Release & Deploy Firmware
 
 on:
   repository_dispatch:
-    types: [bluekey-release]
+    types: [steadkey-release]
   workflow_dispatch:
     inputs:
       tag:
-        description: "BlueKey release tag to sync (leave empty for latest)"
+        description: "SteadKey release tag to sync (leave empty for latest)"
         required: false
         default: ""
 
@@ -17,7 +17,7 @@ concurrency: bluekey-firmware-production
 
 jobs:
   sync-and-deploy:
-    name: Sync BlueKey Release & Deploy
+    name: Sync SteadKey Release & Deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,13 +32,13 @@ jobs:
           set -euo pipefail
           TAG="${INPUT_TAG:-${DISPATCH_TAG:-}}"
           if [ -z "$TAG" ]; then
-            TAG="$(gh release view --repo zhiyi7/bluekey --json tagName -q '.tagName' 2>/dev/null || true)"
+            TAG="$(gh release view --repo zhiyi7/steadkey --json tagName -q '.tagName' 2>/dev/null || true)"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           if [ -z "$TAG" ]; then
-            echo "No release published in zhiyi7/bluekey yet; skipping deploy so live assets are never overwritten with an empty manifest."
+            echo "No release published in zhiyi7/steadkey yet; skipping deploy so live assets are never overwritten with an empty manifest."
           else
-            echo "Syncing BlueKey release: $TAG"
+            echo "Syncing SteadKey release: $TAG"
           fi
 
       - name: Download release assets & build firmware manifest
@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           mkdir -p release-dl .firmware-assets
           cp firmware-headers .firmware-assets/_headers
-          gh release download "$TAG" --repo zhiyi7/bluekey --dir release-dl
+          gh release download "$TAG" --repo zhiyi7/steadkey --dir release-dl
           python3 - <<'PY'
           import hashlib, json, shutil
           from pathlib import Path
@@ -87,15 +87,15 @@ jobs:
               "updated_at": rm["built_at_utc"],
               "default_channel": rm.get("channel", "stable"),
               "note_i18n": {
-                  "en": f"Latest BlueKey release {version} synced from GitHub Releases (community-signed and unsigned test options).",
-                  "zh": f"已从 GitHub Releases 自动同步 BlueKey {version}（含社区签名版与无签名测试版）。"
+                  "en": f"Latest SteadKey release {version} synced from GitHub Releases (community-signed and unsigned test options).",
+                  "zh": f"已从 GitHub Releases 自动同步 SteadKey {version}（含社区签名版与无签名测试版）。"
               },
               "identities": [
                   {
-                      "id": "bluekey",
-                      "label": "BlueKey Open-Source Default",
-                      "label_en": "BlueKey Open-Source Default",
-                      "label_zh": "BlueKey 开源默认身份",
+                      "id": "steadkey",
+                      "label": "SteadKey Open-Source Default",
+                      "label_en": "SteadKey Open-Source Default",
+                      "label_zh": "SteadKey 开源默认身份",
                       "requires_disclaimer": False
                   }
               ],

@@ -1,6 +1,6 @@
 # Community Signing Public Keys
 
-These **public** keys are used solely for automated community-signed release builds produced by GitHub Actions in [`zhiyi7/bluekey`](https://github.com/zhiyi7/bluekey) and published to its Releases page. They are completely separate from any maintainer personal device keys.
+These **public** keys are used solely for automated community-signed release builds produced by GitHub Actions in [`zhiyi7/steadkey`](https://github.com/zhiyi7/steadkey) and published to its Releases page. They are completely separate from any maintainer personal device keys.
 
 | File | Target | Algorithm | SHA-256 of PEM |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ ESP32-S3 Secure Boot V2 public key digest (`espsecure digest-sbv2-public-key`):
 
 ```sh
 uv tool run --from 'esptool==5.7.0' espsecure verify-signature \
-  --version 2 --keyfile keys/community-s3.pub.pem bluekey.signed.bin
+  --version 2 --keyfile keys/community-s3.pub.pem steadkey.signed.bin
 uv tool run --from 'esptool==5.7.0' espsecure verify-signature \
   --version 2 --keyfile keys/community-s3.pub.pem bootloader.signed.bin
 ```
@@ -27,8 +27,8 @@ uv tool run --from 'esptool==5.7.0' espsecure verify-signature \
 ### RP2350-Zero
 
 ```sh
-picotool verify bluekey_rp2350_zero.signed.uf2
-picotool info -a bluekey_rp2350_zero.signed.uf2
+picotool verify steadkey_rp2350_zero.signed.uf2
+picotool info -a steadkey_rp2350_zero.signed.uf2
 ```
 
 (Verify the reported `BOOTKEY0` / key digest matches `community-rp2350.pub.pem`.)

@@ -145,7 +145,7 @@ export function inspectEspAppImage(image, romChipId = null) {
     layoutId: 0,
     compat: '',
     hasSignatureSector: false,
-    isBlueKeyApp: false,
+    isSteadKeyApp: false,
   };
 
   if (!(image instanceof Uint8Array) || image.length < 332) {
@@ -178,19 +178,19 @@ export function inspectEspAppImage(image, romChipId = null) {
   }
 
   const boardMagic = readFixedString(image, 288, 4);
-  if (boardMagic === 'BKIM') {
+  if (boardMagic === 'SKIM') {
     const boardVersion = image[292];
     const role = image[293];
     const layoutId = image[294];
     const reserved = image[295];
     const minFlash = view.getUint32(296, true);
-    details.isBlueKeyApp = true;
+    details.isSteadKeyApp = true;
     details.layoutId = layoutId;
     details.minFlashMiB = minFlash / MIB;
     details.compat = readFixedString(image, 300, 32);
 
     if (boardVersion !== 1 || role !== 1 || reserved !== 0) {
-      reasons.push('BlueKey 镜像头标志无效。');
+      reasons.push('SteadKey 镜像头标志无效。');
     }
     if (minFlash !== 4 * MIB && minFlash !== 8 * MIB) {
       reasons.push(`镜像声明的 Flash 容量（${formatBytes(minFlash)}）不受支持，当前仅支持 4 / 8 MiB。`);
@@ -300,14 +300,14 @@ export function inspectUf2(bytes, flashMiB) {
 
   const text = new TextDecoder('latin1').decode(payload);
   let detectedFlashMiB = null;
-  if (text.includes('bluekey-rp2350-zero-2m')) detectedFlashMiB = 2;
-  else if (text.includes('bluekey-rp2350-zero-4m')) detectedFlashMiB = 4;
+  if (text.includes('steadkey-rp2350-zero-2m')) detectedFlashMiB = 2;
+  else if (text.includes('steadkey-rp2350-zero-4m')) detectedFlashMiB = 4;
 
   if (flashMiB !== undefined) {
     if (detectedFlashMiB === null) {
       return {
         ok: false,
-        reason: `未能识别为 BlueKey RP2350 ${flashMiB} MiB 固件。`,
+        reason: `未能识别为 SteadKey RP2350 ${flashMiB} MiB 固件。`,
         blocks: totalBlocks,
         familyId,
         detectedFlashMiB,

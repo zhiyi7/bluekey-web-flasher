@@ -35,18 +35,18 @@ const S3_FILTERS = [
 
 const I18N = {
   en: {
-    pageTitle: 'BlueKey Web Flasher',
+    pageTitle: 'SteadKey Web Flasher',
     brandSub: 'Zero-setup browser flasher · ESP32-S3 & RP2350-Zero',
     manageLink: 'Manage Device',
     flasherRepoLink: 'Flasher Repo',
-    githubLink: 'BlueKey Source',
+    githubLink: 'SteadKey Source',
     unsignedTitle: 'Unsigned Firmware — Testing Only · No Security Guarantee',
     unsignedDesc:
       'Unsigned builds are provided strictly for testing and evaluation on development boards without hardware protection enabled. Do <strong>not</strong> use unsigned firmware to store real credentials, passkeys, or sensitive data. No security warranty or authenticity guarantee is provided.',
     unsignedSub: 'Read before using an unsigned build',
     unsignedInline:
       'Reminder: Unsigned firmware is for testing only and provides NO security guarantee.',
-    signedTitle: 'BlueKey Signed — Security & Key Custody',
+    signedTitle: 'SteadKey Signed — Security & Key Custody',
     signedSub:
       'Transparent disclosure of what this signature guarantees, what it does not, and who holds the signing key.',
     signedGuaranteesTitle: 'What it guarantees',
@@ -63,12 +63,12 @@ const I18N = {
     ],
     signedCustodyTitle: 'Who controls the private key?',
     signedCustodyText:
-      'Dedicated community signing keys (separate from personal developer keys) are controlled by the BlueKey maintainer (zhiyi7) and stored exclusively as encrypted GitHub Actions Secrets in zhiyi7/bluekey. Private keys are never committed to either repo or shipped to browsers.',
+      'Dedicated community signing keys (separate from personal developer keys) are controlled by the SteadKey maintainer (zhiyi7) and stored exclusively as encrypted GitHub Actions Secrets in zhiyi7/steadkey. Private keys are never committed to either repo or shipped to browsers.',
     signedPubKeyLink: 'View public keys & verification guide →',
     signedDataTitle: 'Can the key holder read your data remotely?',
     signedDataText:
-      'No directly. Holding the signing key gives ZERO remote access to your hardware, Vault records, passwords, passkeys, OATH secrets, or PINs — BlueKey has no cloud backend, no telemetry, and no auto-update/backdoor. However, if you voluntarily download and flash a future malicious update signed by that key, that update could read device data once run. Audit the open source or self-sign if you require independent control.',
-    heroTitle: 'Flash BlueKey in 3 Steps',
+      'No directly. Holding the signing key gives ZERO remote access to your hardware, Vault records, passwords, passkeys, OATH secrets, or PINs — SteadKey has no cloud backend, no telemetry, and no auto-update/backdoor. However, if you voluntarily download and flash a future malicious update signed by that key, that update could read device data once run. Audit the open source or self-sign if you require independent control.',
+    heroTitle: 'Flash SteadKey in 3 Steps',
     heroDesc:
       'No ESP-IDF, Pico SDK, or Python required. Pick your board and flash size, connect in download mode, and flash directly from your browser.',
     step1Title: 'Select Firmware',
@@ -87,7 +87,7 @@ const I18N = {
     variantDescDefault: 'Default open-source USB descriptor',
     variantDescDisclaimer: 'Personal testing only · disclaimer required',
     labelSigning: 'Build Type',
-    optSignedTitle: 'BlueKey Signed',
+    optSignedTitle: 'SteadKey Signed',
     optSignedDesc: 'Community key · verifiable origin & integrity',
     optSignedUnavailableDesc: 'Not available for this variant',
     optUnsignedTitle: 'Unsigned',
@@ -98,7 +98,7 @@ const I18N = {
     s3ModeLabel: 'Flash Mode (ESP32-S3) — Choose Carefully',
     modeFullTitle: 'Full Partition Flash (First Time)',
     modeFullDesc:
-      'Creates/overwrites the entire layout: bootloader, partition table, and app. Required for blank or non-BlueKey boards.',
+      'Creates/overwrites the entire layout: bootloader, partition table, and app. Required for blank or non-SteadKey boards.',
     modeAppTitle: 'App Firmware Only (Update & Keep Data)',
     modeAppDesc:
       'Checks the installed layout first, then updates ONLY the main firmware. Keeps saved credentials, settings, and Bluetooth pairings.',
@@ -107,21 +107,21 @@ const I18N = {
     cmpColApp: 'App Firmware Only (Update)',
     cmpRowUse: 'When to use',
     cmpFullUse: 'Brand-new boards, migrating from other firmware, or rebuilding a broken/mismatched partition layout.',
-    cmpAppUse: 'Boards already running the matching BlueKey layout that just need a firmware update.',
+    cmpAppUse: 'Boards already running the matching SteadKey layout that just need a firmware update.',
     cmpRowWrite: 'Regions written',
     cmpRowTable: 'Partition table',
-    cmpFullTable: 'Newly written or rebuilt to match the BlueKey layout.',
+    cmpFullTable: 'Newly written or rebuilt to match the SteadKey layout.',
     cmpAppTable: 'Verified only — never modified. Stops safely if the layout does not match.',
     cmpRowData: 'Saved data & pairings',
     cmpFullData: 'Old data from a different layout cannot be reused; switching layouts requires resetting storage separately.',
     cmpAppData: 'Fully preserved (passwords, passkeys, settings, and Bluetooth pairings are untouched).',
     modeFullModalSub: 'Writes bootloader, partition table, and main app firmware.',
-    modeFullModalWhat: 'Sets up or rebuilds the complete BlueKey layout on ESP32-S3.',
+    modeFullModalWhat: 'Sets up or rebuilds the complete SteadKey layout on ESP32-S3.',
     modeFullModalWrite: 'Bootloader, partition table, and main app firmware',
     modeAppModalSub: 'Updates only the main app firmware while keeping data.',
     modeAppModalWhat: 'Replaces only the main app firmware without touching saved credentials, settings, or Bluetooth pairings.',
     modeAppModalWrite: 'Main app firmware only',
-    modeAppTableProtected: 'Automatic check is skipped in Secure Download mode — make sure this board already uses the matching BlueKey layout.',
+    modeAppTableProtected: 'Automatic check is skipped in Secure Download mode — make sure this board already uses the matching SteadKey layout.',
     cmpRowWhat: 'What it is',
     step2Title: 'Connect Device (Download Mode)',
     s3Guide: 'Hold BOOT, briefly press RESET, release BOOT, then click "Select Device".',
@@ -172,7 +172,7 @@ const I18N = {
     noOnlineVersion: 'No online build available (try "Local File")',
     noOnlineCombo:
       'No published build matches this combination yet. You can switch Build Type or use "Local File".',
-    defaultIdentityLabel: 'BlueKey Open-Source Default',
+    defaultIdentityLabel: 'SteadKey Open-Source Default',
     localHintS3:
       'ESP32-S3: Select app <code>.bin</code> for upgrade mode; for full install select <code>bootloader.bin</code>, <code>partition-table.bin</code>, and app <code>.bin</code>. Accepts unsigned or signed images.',
     localHintRp:
@@ -193,7 +193,7 @@ const I18N = {
       `Flash complete! Release BOOT and briefly press RESET once to start the board. (${secs}s)`,
     statusRpReady: name =>
       `Detected RP2350 drive "${name}". Review the selection, check the box, and click Flash Now.`,
-    statusRpDone: name => `Wrote ${name} to the RP2350 drive. The board is rebooting into BlueKey.`,
+    statusRpDone: name => `Wrote ${name} to the RP2350 drive. The board is rebooting into SteadKey.`,
     statusRpDownloaded: name =>
       `Downloaded ${name}. Hold BOOTSEL while plugging in USB, then drag this file onto the RP2350 drive.`,
     statusFail: msg => `Flash failed: ${msg}`,
@@ -286,7 +286,7 @@ const I18N = {
     verifyFail: reason => `Pre-flash verification failed: ${reason}`,
     verifyRejectUnsignedOnSb: 'This board has Secure Boot V2 enabled. Unsigned firmware cannot boot and was blocked before writing.',
     confirmProtectedApp: mib =>
-      `I confirmed this protected board is ESP32-S3 ${mib} MiB with matching BlueKey layout, and (if Secure Boot is enabled) the image signing key matches this board.`,
+      `I confirmed this protected board is ESP32-S3 ${mib} MiB with matching SteadKey layout, and (if Secure Boot is enabled) the image signing key matches this board.`,
     confirmProtectedFull: mib =>
       `I confirmed this protected board is ESP32-S3 ${mib} MiB, the bootloader/app signing key matches this board, and full partition flash overwrites bootloader and partition table.`,
     statusS3ProtectedConnected: chip =>
@@ -301,18 +301,18 @@ const I18N = {
     variantAckView: 'Review disclaimer',
   },
   zh: {
-    pageTitle: 'BlueKey Web Flasher — 在线刷机工具',
+    pageTitle: 'SteadKey Web Flasher — 在线刷机工具',
     brandSub: '免编译在线刷机 · 支持 ESP32-S3 与 RP2350-Zero',
     manageLink: '进入管理',
     flasherRepoLink: '刷机工具仓库',
-    githubLink: 'BlueKey 源码',
+    githubLink: 'SteadKey 源码',
     unsignedTitle: '无签名固件 — 仅供测试使用 · 不提供任何安全保证',
     unsignedDesc:
       '无签名版本仅用于未开启硬件保护开发板的功能体验与测试。切勿使用无签名固件存放真实凭据、通行密钥或敏感数据，本工具不提供任何安全性或来源真实性保证。',
     unsignedSub: '使用无签名版本前请务必了解',
     unsignedInline:
       '提醒：无签名版本仅供测试使用，不提供任何安全保证。',
-    signedTitle: 'BlueKey 社区签名版 — 安全边界与私钥归属说明',
+    signedTitle: 'SteadKey 社区签名版 — 安全边界与私钥归属说明',
     signedSub: '明确说明本签名能保证什么、不能保证什么，以及签名私钥由谁掌控。',
     signedGuaranteesTitle: '本签名版能保证的安全',
     signedGuarantees: [
@@ -328,12 +328,12 @@ const I18N = {
     ],
     signedCustodyTitle: '签名私钥由谁掌控？',
     signedCustodyText:
-      '社区签名版使用独立于开发者个人日常设备的专用密钥对，由项目维护者（zhiyi7）掌控，私钥仅以加密 Secret 形式存放在 GitHub 仓库 zhiyi7/bluekey 的 Actions Secrets 中，永不写入仓库或下发至浏览器。',
+      '社区签名版使用独立于开发者个人日常设备的专用密钥对，由项目维护者（zhiyi7）掌控，私钥仅以加密 Secret 形式存放在 GitHub 仓库 zhiyi7/steadkey 的 Actions Secrets 中，永不写入仓库或下发至浏览器。',
     signedPubKeyLink: '查看公钥与独立验签方法 →',
     signedDataTitle: '无法物理接触硬件时，掌控私钥的人能否拿到你的数据？',
     signedDataText:
-      '不能直接拿到。只持有签名私钥没有任何远程访问你设备的能力：BlueKey 无云端后台、无遥测、无自动升级/后门，所有加密密钥只保存在你的实体硬件上。但需要坦诚说明一个前提：如果你日后主动下载并刷入了该私钥签名的恶意新版本固件，恶意代码在你的设备上运行后才能读取数据。因此源码全程公开、构建透明可查，随时欢迎自行审计或自签。',
-    heroTitle: '三步刷入 BlueKey 固件',
+      '不能直接拿到。只持有签名私钥没有任何远程访问你设备的能力：SteadKey 无云端后台、无遥测、无自动升级/后门，所有加密密钥只保存在你的实体硬件上。但需要坦诚说明一个前提：如果你日后主动下载并刷入了该私钥签名的恶意新版本固件，恶意代码在你的设备上运行后才能读取数据。因此源码全程公开、构建透明可查，随时欢迎自行审计或自签。',
+    heroTitle: '三步刷入 SteadKey 固件',
     heroDesc:
       '无需安装 ESP-IDF、Pico SDK 或 Python 环境。选择板型与容量，进入下载模式连接设备，即可在浏览器内直接刷写。',
     step1Title: '选择目标固件',
@@ -352,7 +352,7 @@ const I18N = {
     variantDescDefault: '默认开源 USB 描述符',
     variantDescDisclaimer: '仅供个人测试 · 需确认免责声明',
     labelSigning: '构建类型',
-    optSignedTitle: 'BlueKey 签名版',
+    optSignedTitle: 'SteadKey 签名版',
     optSignedDesc: '社区公钥签名 · 可验证来源与完整性',
     optSignedUnavailableDesc: '当前变体暂不提供签名版',
     optUnsignedTitle: '无签名版',
@@ -363,7 +363,7 @@ const I18N = {
     s3ModeLabel: '刷写模式（ESP32-S3）— 请务必看清区别',
     modeFullTitle: '首次全分区刷写（新建/重建分区）',
     modeFullDesc:
-      '一次写入引导程序、分区表和应用固件，建立完整 BlueKey 分区布局。适合全新开发板或之前刷过其他固件的板子。',
+      '一次写入引导程序、分区表和应用固件，建立完整 SteadKey 分区布局。适合全新开发板或之前刷过其他固件的板子。',
     modeAppTitle: '仅刷应用固件（升级并保留数据）',
     modeAppDesc:
       '先核对板上分区布局，只更新主应用固件，保留已存凭据、设置和蓝牙配对。',
@@ -371,8 +371,8 @@ const I18N = {
     cmpColFull: '首次全分区刷写',
     cmpColApp: '仅刷应用固件',
     cmpRowUse: '适用场景',
-    cmpFullUse: '全新开发板、首次刷入 BlueKey、从其他固件迁移，或分区布局不匹配/损坏时。',
-    cmpAppUse: '板子已经是对应容量的 BlueKey 分区布局，只想升级或切换固件版本时。',
+    cmpFullUse: '全新开发板、首次刷入 SteadKey、从其他固件迁移，或分区布局不匹配/损坏时。',
+    cmpAppUse: '板子已经是对应容量的 SteadKey 分区布局，只想升级或切换固件版本时。',
     cmpRowWrite: '写入区域',
     cmpRowTable: '分区布局',
     cmpFullTable: '新建或重写分区布局，适合首次安装或重新初始化。',
@@ -381,12 +381,12 @@ const I18N = {
     cmpFullData: '若原布局不同，旧数据无法沿用（需单独清空/重建）；同布局重刷不影响数据位置。',
     cmpAppData: '完整保留（密码、通行密钥、设置和蓝牙配对都不会被清除）。',
     modeFullModalSub: '一次写入引导程序、分区表和主应用固件。',
-    modeFullModalWhat: '新建或重建完整的 BlueKey 分区布局。',
+    modeFullModalWhat: '新建或重建完整的 SteadKey 分区布局。',
     modeFullModalWrite: '引导程序、分区表、主应用固件',
     modeAppModalSub: '仅更新主应用固件，保留全部数据与配对。',
     modeAppModalWhat: '只覆盖主应用固件，不动引导程序、已存凭据、设置和蓝牙配对。',
     modeAppModalWrite: '仅主应用固件',
-    modeAppTableProtected: '安全下载模式下无法自动核对分区布局，请确认开发板已是对应的 BlueKey 布局。',
+    modeAppTableProtected: '安全下载模式下无法自动核对分区布局，请确认开发板已是对应的 SteadKey 布局。',
     cmpRowWhat: '这是什么模式',
     step2Title: '连接设备（进入下载模式）',
     s3Guide: '按住板上的 BOOT 键，短按一次 RESET，然后松开 BOOT 键，再点击「选择设备」。',
@@ -435,7 +435,7 @@ const I18N = {
     waitingStatus: '等待操作…',
     noOnlineVersion: '暂无可用在线固件（可切换构建类型或「本地导入」）',
     noOnlineCombo: '当前组合暂无在线发布产物，可切换「构建类型」或切至「本地导入」。',
-    defaultIdentityLabel: 'BlueKey 开源默认身份',
+    defaultIdentityLabel: 'SteadKey 开源默认身份',
     localHintS3:
       'ESP32-S3：升级模式选择应用 <code>.bin</code>；首次全分区刷写请同时选择 <code>bootloader.bin</code>、<code>partition-table.bin</code>和应用 <code>.bin</code>。支持未签名或已签名镜像。',
     localHintRp: 'RP2350-Zero：请选择 <code>.uf2</code> 固件文件（自动校验魔数与 RP2350 家族 ID）。',
@@ -453,7 +453,7 @@ const I18N = {
     statusS3Done: secs =>
       `写入完成！请松开 BOOT 键，只短按一次 RESET 键重启开发板。（总耗时 ${secs} 秒）`,
     statusRpReady: name => `已识别 RP2350 盘符「${name}」，勾选确认后即可直接写入。`,
-    statusRpDone: name => `已将 ${name} 写入 RP2350 盘符，开发板会自动重启并运行 BlueKey。`,
+    statusRpDone: name => `已将 ${name} 写入 RP2350 盘符，开发板会自动重启并运行 SteadKey。`,
     statusRpDownloaded: name =>
       `已开始下载 ${name}。按住 BOOTSEL 插入 USB 后，将该文件拖进 RP2350 盘符即可。`,
     statusFail: msg => `刷写未完成：${msg}`,
@@ -545,7 +545,7 @@ const I18N = {
     verifyFail: reason => `刷前校验未通过：${reason}`,
     verifyRejectUnsignedOnSb: '该设备已开启 Secure Boot V2，无签名固件无法启动，已在写入前拦截。',
     confirmProtectedApp: mib =>
-      `我确认该受保护设备为 ESP32-S3 ${mib} MiB 且已是匹配的 BlueKey 布局；（如已开启 Secure Boot）确认待刷镜像与板上 KEY1 使用同一把签名私钥。`,
+      `我确认该受保护设备为 ESP32-S3 ${mib} MiB 且已是匹配的 SteadKey 布局；（如已开启 Secure Boot）确认待刷镜像与板上 KEY1 使用同一把签名私钥。`,
     confirmProtectedFull: mib =>
       `我确认该受保护设备为 ESP32-S3 ${mib} MiB、引导程序与应用签名密钥与板上 KEY1 一致，且知晓全分区刷写会覆盖引导程序和分区表。`,
     statusS3ProtectedConnected: chip =>
@@ -563,7 +563,7 @@ const I18N = {
 
 const savedLang = (() => {
   try {
-    const saved = localStorage.getItem('bluekey.lang') || localStorage.getItem('bluekey-flasher-lang');
+    const saved = localStorage.getItem('steadkey.lang') || localStorage.getItem('bluekey-flasher-lang');
     if (saved === 'zh' || saved === 'en') return saved;
   } catch {}
   const prefs =
@@ -575,7 +575,7 @@ const savedLang = (() => {
 
 const savedBaudPref = (() => {
   try {
-    const saved = localStorage.getItem('bluekey.s3Baud');
+    const saved = localStorage.getItem('steadkey.s3Baud');
     if (saved === 'auto' || saved === String(BASE_BAUD) || UART_RATES.includes(Number(saved))) return saved;
   } catch {}
   return 'auto';
@@ -586,8 +586,8 @@ const state = {
   source: 'manifest',
   board: 'esp32-s3',
   flashMiB: 4,
-  identity: 'bluekey',
-  lastSafeIdentity: 'bluekey',
+  identity: 'steadkey',
+  lastSafeIdentity: 'steadkey',
   signing: 'signed',
   version: '',
   s3Mode: 'app_only',
@@ -744,7 +744,7 @@ function openInfoModal(kind) {
     const linkWrap = document.createElement('div');
     linkWrap.className = 'signed-key-links';
     const a = document.createElement('a');
-    a.href = 'https://github.com/zhiyi7/bluekey-web-flasher/tree/main/keys';
+    a.href = 'https://github.com/zhiyi7/steadkey-web-flasher/tree/main/keys';
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = t('signedPubKeyLink');
@@ -954,7 +954,7 @@ function renderFlashCards() {
 function renderVariantAndSigningCards() {
   const ids = state.manifest.identities.length
     ? state.manifest.identities
-    : [{ id: 'bluekey', label: t('defaultIdentityLabel'), requires_disclaimer: false }];
+    : [{ id: 'steadkey', label: t('defaultIdentityLabel'), requires_disclaimer: false }];
 
   if (!ids.some(x => x.id === state.identity)) state.identity = ids[0].id;
   if (!ids.some(x => x.id === state.lastSafeIdentity)) {
@@ -1258,7 +1258,7 @@ async function verifyS3Segments(segments, { expectCommunityKey = false, requireS
   const appCheck = inspectEspAppImage(appSeg.data, 9);
   if (!appCheck.ok) reasons.push(...appCheck.reasons);
   if (
-    appCheck.details.isBlueKeyApp &&
+    appCheck.details.isSteadKeyApp &&
     appCheck.details.minFlashMiB &&
     appCheck.details.minFlashMiB !== state.flashMiB
   ) {
@@ -1508,7 +1508,7 @@ function renderLocalMeta() {
   }
   if (plan.appInspect && !plan.appInspect.ok) issues.push(...plan.appInspect.reasons);
   if (
-    plan.appInspect?.details.isBlueKeyApp &&
+    plan.appInspect?.details.isSteadKeyApp &&
     plan.appInspect.details.minFlashMiB &&
     plan.appInspect.details.minFlashMiB !== state.flashMiB
   ) {
@@ -1562,7 +1562,7 @@ function activeFirmwareReady() {
   if (!plan || plan.missing.length) return false;
   if (plan.appInspect && !plan.appInspect.ok) return false;
   if (
-    plan.appInspect?.details.isBlueKeyApp &&
+    plan.appInspect?.details.isSteadKeyApp &&
     plan.appInspect.details.minFlashMiB &&
     plan.appInspect.details.minFlashMiB !== state.flashMiB
   ) {
@@ -1979,7 +1979,7 @@ async function resolveUf2Payload() {
     setVerifyStatus(t('verifyPassRpSigTitle')(true), 'ok', sig.bootkeyHash, t('verifyRpDigestLabel'));
     log(`Pre-flash RP2350 secp256k1 verify OK (community BOOTKEY=${sig.bootkeyHash})`);
   }
-  return { name: uf2Meta.name ?? `bluekey-rp2350-${found.release.version}.uf2`, data };
+  return { name: uf2Meta.name ?? `steadkey-rp2350-${found.release.version}.uf2`, data };
 }
 
 async function flashS3() {
@@ -2193,7 +2193,7 @@ async function startFlash() {
 async function applyBaudPreference(nextPref) {
   state.baudPref = nextPref || 'auto';
   try {
-    localStorage.setItem('bluekey.s3Baud', state.baudPref);
+    localStorage.setItem('steadkey.s3Baud', state.baudPref);
   } catch {}
   log(`Preferred baud rate set to ${state.baudPref}`);
 
@@ -2232,7 +2232,7 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.lang === 'zh' ? 'zh' : 'en';
       try {
-        localStorage.setItem('bluekey.lang', state.lang);
+        localStorage.setItem('steadkey.lang', state.lang);
       } catch {}
       setStatus('');
       refreshAll();

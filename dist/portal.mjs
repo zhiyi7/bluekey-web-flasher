@@ -1,8 +1,8 @@
-const STORAGE_KEY = 'bluekey.lang';
+const STORAGE_KEY = 'steadkey.lang';
 
 const COPY = {
   zh: {
-    title: 'BlueKey',
+    title: 'SteadKey',
     manage: '进入管理',
     flash: 'Web Flasher',
     toggleLabel: 'EN',
@@ -10,7 +10,7 @@ const COPY = {
     githubTitle: 'GitHub 仓库',
   },
   en: {
-    title: 'BlueKey',
+    title: 'SteadKey',
     manage: 'Manage Device',
     flash: 'Web Flasher',
     toggleLabel: '中文',

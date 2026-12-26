@@ -8,10 +8,10 @@
   },
   "identities": [
     {
-      "id": "bluekey",
-      "label": "BlueKey Open-Source Default",
-      "label_en": "BlueKey Open-Source Default",
-      "label_zh": "BlueKey 开源默认身份",
+      "id": "steadkey",
+      "label": "SteadKey Open-Source Default",
+      "label_en": "SteadKey Open-Source Default",
+      "label_zh": "SteadKey 开源默认身份",
       "description": "Default open-source USB identity (unsigned test build)."
     }
   ],

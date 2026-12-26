@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local preview server for BlueKey Web Portal (serves dist/ on 127.0.0.1:8788)."""
+"""Local preview server for SteadKey Web Portal (serves dist/ on 127.0.0.1:8788)."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,5 +30,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8788), partial(Handler, directory=str(ROOT)))
-    print("BlueKey Web Portal preview: http://127.0.0.1:8788/")
+    print("SteadKey Web Portal preview: http://127.0.0.1:8788/")
     server.serve_forever()
