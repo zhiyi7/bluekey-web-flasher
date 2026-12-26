@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 
-concurrency: bluekey-web-production
+concurrency: steadkey-web-production
 
 jobs:
   deploy:

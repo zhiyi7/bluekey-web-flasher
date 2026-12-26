@@ -30,7 +30,7 @@ Built automatically from open-source `zhiyi7/steadkey` commits in GitHub Actions
   - Does **not** prevent physical hardware attacks, side-channel attacks, or bugs in the firmware itself.
   - Still relies on trusting the GitHub Actions CI pipeline. For zero third-party trust, build from source and sign with your own private keys.
 - **Key custody & remote data access**
-  - Dedicated community private keys (separate from maintainer personal keys) are controlled by the project maintainer (`zhiyi7`) and stored only as encrypted **GitHub Actions Secrets** (`BLUEKEY_COMMUNITY_S3_SIGNING_KEY`, `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY`) in `zhiyi7/steadkey`. They are never committed to either repo or sent to browsers.
+  - Dedicated community private keys (separate from maintainer personal keys) are controlled by the project maintainer (`zhiyi7`) and stored only as encrypted **GitHub Actions Secrets** (`STEADKEY_COMMUNITY_S3_SIGNING_KEY`, `STEADKEY_COMMUNITY_RP2350_SIGNING_KEY`) in `zhiyi7/steadkey`. They are never committed to either repo or sent to browsers.
   - Holding the signing key gives **zero** remote access to your hardware, Vault records, passkeys, OATH secrets, or PINs. SteadKey has no cloud backend, no telemetry, and no auto-update mechanism.
   - **Honest caveat:** If you later voluntarily download and flash a future malicious update signed by that key, that code could access device data once executed. You can always audit the source, verify builds, or sign with your own key.
 
@@ -52,7 +52,7 @@ Firmware and the web UI deploy independently. The browser still uses the web fla
 
 1. Push a version tag (e.g. `v0.1.4`) to **`zhiyi7/steadkey`**.
    - Its `release.yml` workflow builds all 8 open-source targets (`ESP32-S3 4/8 MiB` × signed/unsigned + `RP2350-Zero 2/4 MiB` × signed/unsigned) using the tag as `PROJECT_VER`.
-   - Signs community builds using `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` and `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` stored in `zhiyi7/steadkey` Actions Secrets.
+   - Signs community builds using `STEADKEY_COMMUNITY_S3_SIGNING_KEY` and `STEADKEY_COMMUNITY_RP2350_SIGNING_KEY` stored in `zhiyi7/steadkey` Actions Secrets.
    - Publishes all binaries + `release-manifest.json` to **`zhiyi7/steadkey` GitHub Releases**.
    - Sends a `repository_dispatch` (`steadkey-release`) event to `zhiyi7/steadkey-web-flasher` (when `FLASHER_DISPATCH_TOKEN` is set in `zhiyi7/steadkey`).
 2. **`zhiyi7/steadkey-web-flasher`** runs [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml) (triggered only by `repository_dispatch` from `zhiyi7/steadkey` or manual `workflow_dispatch` — never by ordinary `push` to `main`):
@@ -64,8 +64,8 @@ Both workflows use the same existing Cloudflare deployment credentials; no objec
 
 Secrets summary:
 - In **`zhiyi7/steadkey`**:
-  - `BLUEKEY_COMMUNITY_S3_SIGNING_KEY` (RSA-3072 private PEM matching [`keys/community-s3.pub.pem`](./keys/community-s3.pub.pem))
-  - `BLUEKEY_COMMUNITY_RP2350_SIGNING_KEY` (secp256k1 private PEM matching [`keys/community-rp2350.pub.pem`](./keys/community-rp2350.pub.pem))
+  - `STEADKEY_COMMUNITY_S3_SIGNING_KEY` (RSA-3072 private PEM matching [`keys/community-s3.pub.pem`](./keys/community-s3.pub.pem))
+  - `STEADKEY_COMMUNITY_RP2350_SIGNING_KEY` (secp256k1 private PEM matching [`keys/community-rp2350.pub.pem`](./keys/community-rp2350.pub.pem))
   - `FLASHER_DISPATCH_TOKEN` (optional fine-grained PAT with `Contents: Read and write` scoped to `zhiyi7/steadkey-web-flasher` for instant trigger)
 - In **`zhiyi7/steadkey-web-flasher`**:
   - `CLOUDFLARE_API_TOKEN` (Cloudflare API token with Workers Scripts Edit permission)
